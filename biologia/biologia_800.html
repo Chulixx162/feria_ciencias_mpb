@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Biología Interactiva</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* <CHANGE> Enhanced modern design with sophisticated color palette and typography */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        color: #1a202c;
+        line-height: 1.6;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      h1 {
+        text-align: center;
+        color: white;
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 3rem;
+        text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        letter-spacing: -0.02em;
+      }
+
+      .modules {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+
+      .module {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+      }
+
+      .module:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+        background: rgba(255, 255, 255, 1);
+      }
+
+      .module h2 {
+        color: #2d3748;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .module p {
+        color: #4a5568;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+
+      .content {
+        display: none;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        padding: 3rem;
+        margin-top: 2rem;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .content h3 {
+        color: #2d3748;
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #667eea;
+      }
+
+      .activity {
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        border-radius: 16px;
+        padding: 2rem;
+        margin: 2rem 0;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+      }
+
+      .activity:hover {
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+      }
+
+      .activity h4 {
+        color: #2d3748;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .drag-drop {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin: 1.5rem 0;
+      }
+
+      .drag-items,
+      .drop-zones {
+        flex: 1;
+        min-width: 250px;
+      }
+
+      .drag-item {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1rem 1.5rem;
+        margin: 0.5rem;
+        border-radius: 12px;
+        cursor: grab;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 500;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        border: 2px solid transparent;
+      }
+
+      .drag-item:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .drag-item:active {
+        cursor: grabbing;
+        transform: scale(0.98);
+      }
+
+      .drop-zone {
+        background: rgba(255, 255, 255, 0.8);
+        border: 2px dashed #cbd5e0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 0.5rem;
+        min-height: 60px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        color: #4a5568;
+      }
+
+      .drop-zone.drag-over {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+        transform: scale(1.02);
+      }
+
+      .drop-zone.filled {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        border-color: #38a169;
+      }
+
+      .quiz {
+        background: linear-gradient(135deg, #fef5e7 0%, #fed7aa 100%);
+        border-radius: 16px;
+        color: black;
+        padding: 2rem;
+        margin: 2rem 0;
+        border: 1px solid #f6ad55;
+      }
+
+      .quiz h4 {
+        color: #c05621;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+      }
+
+      .quiz-option {
+        background: white;
+        border: 2px solid #fed7aa;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin: 0.75rem 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+
+      .quiz-option:hover {
+        border-color: #f6ad55;
+        background: #fef5e7;
+        transform: translateX(5px);
+      }
+
+      .quiz-option.correct {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: rgb(0, 0, 0);
+        border-color: #38a169;
+        animation: correctAnswer 0.6s ease;
+      }
+
+      .quiz-option.incorrect {
+        background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        color: white;
+        border-color: #e53e3e;
+        animation: incorrectAnswer 0.6s ease;
+      }
+
+      @keyframes correctAnswer {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes incorrectAnswer {
+        0% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      .slider-container {
+        background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%);
+        border-radius: 16px;
+        color: black;
+        padding: 2rem;
+        margin: 2rem 0;
+        border: 1px solid #81e6d9;
+      }
+
+      .slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: #cbd5e0;
+        outline: none;
+        margin: 1rem 0;
+        transition: all 0.3s ease;
+      }
+
+      .slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .slider::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        font-family: inherit;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        margin: 0.5rem;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+        box-shadow: 0 4px 12px rgba(113, 128, 150, 0.3);
+      }
+
+      .btn-secondary:hover {
+        box-shadow: 0 8px 25px rgba(113, 128, 150, 0.4);
+      }
+
+      .progress-bar {
+        background: #e2e8f0;
+        border-radius: 10px;
+        height: 8px;
+        margin: 1rem 0;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        height: 100%;
+        border-radius: 10px;
+        transition: width 0.5s ease;
+      }
+
+      .feedback {
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin: 1rem 0;
+        font-weight: 500;
+        animation: slideIn 0.4s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .feedback.success {
+        background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+        color: #22543d;
+        border: 1px solid #9ae6b4;
+      }
+
+      .feedback.error {
+        background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+        color: #742a2a;
+        border: 1px solid #fc8181;
+      }
+
+      .icon {
+        display: inline-block;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-right: 0.5rem;
+      }
+
+      /* Responsive design */
+      @media (max-width: 768px) {
+        .container {
+          padding: 1rem;
+        }
+
+        h1 {
+          font-size: 2rem;
+          margin-bottom: 2rem;
+        }
+
+        .modules {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+
+        .module,
+        .content {
+          padding: 1.5rem;
+        }
+
+        .drag-drop {
+          flex-direction: column;
+          gap: 1rem;
+        }
+      }
+
+      /* Dark mode support */
+      @media (prefers-color-scheme: dark) {
+        .content {
+          background: rgba(26, 32, 44, 0.95);
+          color: #e2e8f0;
+        }
+
+        .content h3 {
+          color: #e2e8f0;
+        }
+
+        .activity {
+          background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+          border-color: #4a5568;
+        }
+
+        .activity h4 {
+          color: #e2e8f0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧬 Biología Interactiva</h1>
+
+      <div class="modules">
+        <div class="module" onclick="showContent('endocrino')">
+          <h2>
+            <span class="icon">🏥</span>
+            Sistema Endocrino, Excretor e Inmunológico
+          </h2>
+          <p>
+            Explora los sistemas que regulan las funciones corporales, eliminan
+            desechos y nos protegen de enfermedades.
+          </p>
+        </div>
+
+        <div class="module" onclick="showContent('nervioso')">
+          <h2>
+            <span class="icon">🧠</span>
+            Sistema Nervioso
+          </h2>
+          <p>
+            Descubre cómo el cerebro y los nervios controlan todas las funciones
+            del cuerpo humano.
+          </p>
+        </div>
+
+        <div class="module" onclick="showContent('reproduccion-humana')">
+          <h2>
+            <span class="icon">👶</span>
+            Reproducción Humana
+          </h2>
+          <p>
+            Aprende sobre el proceso de reproducción y desarrollo humano desde
+            la concepción.
+          </p>
+        </div>
+
+        <div class="module" onclick="showContent('reproduccion-celular')">
+          <h2>
+            <span class="icon">🔬</span>
+            Reproducción Celular y de Organismos
+          </h2>
+          <p>
+            Comprende los mecanismos de división celular y reproducción en
+            diferentes organismos.
+          </p>
+        </div>
+      </div>
+
+      <!-- ... existing code ... --> <!-- Sistema Endocrino, Excretor e
+      Inmunológico -->
+      <div id="endocrino" class="content">
+        <h3>Sistema Endocrino, Excretor e Inmunológico</h3>
+
+        <div class="activity">
+          <h4>🎯 Actividad 1: Relaciona las glándulas con sus hormonas</h4>
+          <div class="drag-drop">
+            <div class="drag-items">
+              <div class="drag-item" draggable="true" data-hormone="insulina">
+                Insulina
+              </div>
+              <div class="drag-item" draggable="true" data-hormone="tiroxina">
+                Tiroxina
+              </div>
+              <div class="drag-item" draggable="true" data-hormone="adrenalina">
+                Adrenalina
+              </div>
+              <div class="drag-item" draggable="true" data-hormone="cortisol">
+                Cortisol
+              </div>
+            </div>
+            <div class="drop-zones">
+              <div class="drop-zone" data-gland="pancreas">Páncreas</div>
+              <div class="drop-zone" data-gland="tiroides">Tiroides</div>
+              <div class="drop-zone" data-gland="suprarrenales">
+                Glándulas Suprarrenales
+              </div>
+              <div class="drop-zone" data-gland="suprarrenales2">
+                Corteza Suprarrenal
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz" style="color: black;">
+          <h4>❓ Quiz: Sistema Excretor</h4>
+          <p><strong>¿Cuál es la función principal de los riñones?</strong></p>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            Producir hormonas
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, true)">
+            Filtrar la sangre y eliminar desechos
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            Digerir alimentos
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            Bombear sangre
+          </div>
+        </div>
+
+        <div class="slider-container" style="color: black;">
+          <h4>🎚️ Simulador: Nivel de Glucosa en Sangre</h4>
+          <p>Ajusta el nivel de glucosa y observa la respuesta del páncreas:</p>
+          <input
+            type="range"
+            min="70"
+            max="200"
+            value="100"
+            class="slider"
+            id="glucoseSlider"
+            oninput="updateGlucose(this.value)"
+          />
+          <p id="glucoseLevel">Nivel de glucosa: 100 mg/dL</p>
+          <p id="insulinResponse">Respuesta de insulina: Normal</p>
+        </div>
+      </div>
+
+      <!-- Sistema Nervioso -->
+      <div id="nervioso" class="content">
+        <h3>Sistema Nervioso</h3>
+
+        <div class="activity">
+          <h4>🧩 Actividad 2: Partes del Sistema Nervioso</h4>
+          <div class="drag-drop">
+            <div class="drag-items">
+              <div class="drag-item" draggable="true" data-part="cerebro">
+                Cerebro
+              </div>
+              <div class="drag-item" draggable="true" data-part="cerebelo">
+                Cerebelo
+              </div>
+              <div class="drag-item" draggable="true" data-part="medula">
+                Médula Espinal
+              </div>
+              <div class="drag-item" draggable="true" data-part="nervios">
+                Nervios Periféricos
+              </div>
+            </div>
+            <div class="drop-zones">
+              <div class="drop-zone" data-system="central">
+                Sistema Nervioso Central
+              </div>
+              <div class="drop-zone" data-system="central2">
+                Sistema Nervioso Central
+              </div>
+              <div class="drop-zone" data-system="central3">
+                Sistema Nervioso Central
+              </div>
+              <div class="drop-zone" data-system="periferico">
+                Sistema Nervioso Periférico
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz">
+          <h4>❓ Quiz: Funciones del Cerebro</h4>
+          <p>
+            <strong
+              >¿Qué parte del cerebro controla el equilibrio y la
+              coordinación?</strong
+            >
+          </p>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            Cerebro
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, true)">
+            Cerebelo
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            Tronco encefálico
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            Corteza cerebral
+          </div>
+        </div>
+
+        <div class="slider-container">
+          <h4>⚡ Simulador: Velocidad de Transmisión Nerviosa</h4>
+          <p>Ajusta el grosor de la fibra nerviosa:</p>
+          <input
+            type="range"
+            min="1"
+            max="10"
+            value="5"
+            class="slider"
+            id="nerveSlider"
+            oninput="updateNerveSpeed(this.value)"
+          />
+          <p id="nerveThickness">Grosor de fibra: 5 μm</p>
+          <p id="transmissionSpeed">Velocidad de transmisión: 50 m/s</p>
+        </div>
+      </div>
+
+      <!-- Reproducción Humana -->
+      <div id="reproduccion-humana" class="content">
+        <h3>Reproducción Humana</h3>
+
+        <div class="activity">
+          <h4>👶 Actividad 3: Etapas del Desarrollo Embrionario</h4>
+          <div class="drag-drop">
+            <div class="drag-items">
+              <div class="drag-item" draggable="true" data-stage="cigoto">
+                Cigoto
+              </div>
+              <div class="drag-item" draggable="true" data-stage="blastula">
+                Blástula
+              </div>
+              <div class="drag-item" draggable="true" data-stage="gastrula">
+                Gástrula
+              </div>
+              <div class="drag-item" draggable="true" data-stage="embrion">
+                Embrión
+              </div>
+            </div>
+            <div class="drop-zones">
+              <div class="drop-zone" data-order="1">1ª Etapa</div>
+              <div class="drop-zone" data-order="2">2ª Etapa</div>
+              <div class="drop-zone" data-order="3">3ª Etapa</div>
+              <div class="drop-zone" data-order="4">4ª Etapa</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz">
+          <h4>❓ Quiz: Reproducción</h4>
+          <p><strong>¿Cuántos cromosomas tiene un gameto humano?</strong></p>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">46</div>
+          <div class="quiz-option" onclick="checkAnswer(this, true)">23</div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">22</div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">48</div>
+        </div>
+
+        <div class="slider-container">
+          <h4>📅 Simulador: Ciclo Menstrual</h4>
+          <p>Día del ciclo menstrual:</p>
+          <input
+            type="range"
+            min="1"
+            max="28"
+            value="14"
+            class="slider"
+            id="cycleSlider"
+            oninput="updateCycle(this.value)"
+          />
+          <p id="cycleDay">Día: 14</p>
+          <p id="cyclePhase">Fase: Ovulación</p>
+          <p id="hormoneLevel">Nivel hormonal: Pico de LH</p>
+        </div>
+      </div>
+
+      <!-- Reproducción Celular y de Organismos -->
+      <div id="reproduccion-celular" class="content">
+        <h3>Reproducción Celular y de Organismos</h3>
+
+        <div class="activity">
+          <h4>🔬 Actividad 4: Fases de la Mitosis</h4>
+          <div class="drag-drop">
+            <div class="drag-items">
+              <div class="drag-item" draggable="true" data-phase="profase">
+                Profase
+              </div>
+              <div class="drag-item" draggable="true" data-phase="metafase">
+                Metafase
+              </div>
+              <div class="drag-item" draggable="true" data-phase="anafase">
+                Anafase
+              </div>
+              <div class="drag-item" draggable="true" data-phase="telofase">
+                Telofase
+              </div>
+            </div>
+            <div class="drop-zones">
+              <div class="drop-zone" data-order="1">1ª Fase</div>
+              <div class="drop-zone" data-order="2">2ª Fase</div>
+              <div class="drop-zone" data-order="3">3ª Fase</div>
+              <div class="drop-zone" data-order="4">4ª Fase</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz">
+          <h4>❓ Quiz: División Celular</h4>
+          <p>
+            <strong
+              >¿Cuál es la diferencia principal entre mitosis y meiosis?</strong
+            >
+          </p>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            La mitosis produce 4 células
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, true)">
+            La meiosis produce gametos con la mitad de cromosomas
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            No hay diferencia
+          </div>
+          <div class="quiz-option" onclick="checkAnswer(this, false)">
+            La meiosis es más rápida
+          </div>
+        </div>
+
+        <div class="slider-container">
+          <h4>⏱️ Simulador: Tiempo de División Celular</h4>
+          <p>Temperatura del cultivo celular:</p>
+          <input
+            type="range"
+            min="20"
+            max="40"
+            value="37"
+            class="slider"
+            id="tempSlider"
+            oninput="updateDivisionTime(this.value)"
+          />
+          <p id="temperature">Temperatura: 37°C</p>
+          <p id="divisionTime">Tiempo de división: 24 horas</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 3rem">
+        <button class="btn" onclick="showProgress()">📊 Ver Progreso</button>
+        <button class="btn btn-secondary" onclick="resetAll()">
+          🔄 Reiniciar Todo
+        </button>
+      </div>
+
+      <div id="progress" style="display: none; margin-top: 2rem">
+        <h3>📈 Tu Progreso</h3>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <p id="progressText">Progreso: 0%</p>
+      </div>
+    </div>
+
+    <script>
+      // ... existing code ...
+      let currentModule = '';
+      let completedActivities = new Set();
+      let totalActivities = 12; // 4 modules × 3 activities each
+
+      function showContent(moduleId) {
+          // Hide all content
+          const contents = document.querySelectorAll('.content');
+          contents.forEach(content => content.style.display = 'none');
+
+          // Show selected content
+          document.getElementById(moduleId).style.display = 'block';
+          currentModule = moduleId;
+      }
+
+      // Drag and Drop functionality
+      let draggedElement = null;
+
+      document.addEventListener('dragstart', function(e) {
+          if (e.target.classList.contains('drag-item')) {
+              draggedElement = e.target;
+              e.target.style.opacity = '0.5';
+          }
+      });
+
+      document.addEventListener('dragend', function(e) {
+          if (e.target.classList.contains('drag-item')) {
+              e.target.style.opacity = '1';
+          }
+      });
+
+      document.addEventListener('dragover', function(e) {
+          e.preventDefault();
+      });
+
+      document.addEventListener('dragenter', function(e) {
+          if (e.target.classList.contains('drop-zone')) {
+              e.target.classList.add('drag-over');
+          }
+      });
+
+      document.addEventListener('dragleave', function(e) {
+          if (e.target.classList.contains('drop-zone')) {
+              e.target.classList.remove('drag-over');
+          }
+      });
+
+      document.addEventListener('drop', function(e) {
+          e.preventDefault();
+          if (e.target.classList.contains('drop-zone') && draggedElement) {
+              e.target.classList.remove('drag-over');
+
+              // Check if the drop is correct
+              const isCorrect = checkDragDrop(draggedElement, e.target);
+
+              if (isCorrect) {
+                  e.target.textContent = draggedElement.textContent;
+                  e.target.classList.add('filled');
+                  draggedElement.style.display = 'none';
+
+                  // Show success feedback
+                  showFeedback('¡Correcto! Bien hecho.', 'success');
+                  completedActivities.add(currentModule + '-drag');
+              } else {
+                  showFeedback('Inténtalo de nuevo. Esa no es la respuesta correcta.', 'error');
+              }
+          }
+      });
+
+      function checkDragDrop(dragItem, dropZone) {
+          const hormone = dragItem.dataset.hormone;
+          const gland = dropZone.dataset.gland;
+          const part = dragItem.dataset.part;
+          const system = dropZone.dataset.system;
+          const stage = dragItem.dataset.stage;
+          const order = dropZone.dataset.order;
+          const phase = dragItem.dataset.phase;
+
+          // Sistema Endocrino
+          if (hormone && gland) {
+              const matches = {
+                  'insulina': 'pancreas',
+                  'tiroxina': 'tiroides',
+                  'adrenalina': 'suprarrenales',
+                  'cortisol': 'suprarrenales2'
+              };
+              return matches[hormone] === gland;
+          }
+
+          // Sistema Nervioso
+          if (part && system) {
+              const matches = {
+                  'cerebro': 'central',
+                  'cerebelo': 'central2',
+                  'medula': 'central3',
+                  'nervios': 'periferico'
+              };
+              return matches[part] === system;
+          }
+
+          // Reproducción Humana
+          if (stage && order) {
+              const matches = {
+                  'cigoto': '1',
+                  'blastula': '2',
+                  'gastrula': '3',
+                  'embrion': '4'
+              };
+              return matches[stage] === order;
+          }
+
+          // Reproducción Celular
+          if (phase && order) {
+              const matches = {
+                  'profase': '1',
+                  'metafase': '2',
+                  'anafase': '3',
+                  'telofase': '4'
+              };
+              return matches[phase] === order;
+          }
+
+          return false;
+      }
+
+      function checkAnswer(element, isCorrect) {
+          const options = element.parentNode.querySelectorAll('.quiz-option');
+          options.forEach(option => {
+              option.style.pointerEvents = 'none';
+              if (option === element) {
+                  if (isCorrect) {
+                      option.classList.add('correct');
+                      showFeedback('¡Excelente! Respuesta correcta.', 'success');
+                      completedActivities.add(currentModule + '-quiz');
+                  } else {
+                      option.classList.add('incorrect');
+                      showFeedback('Respuesta incorrecta. Inténtalo de nuevo.', 'error');
+                  }
+              }
+          });
+
+          setTimeout(() => {
+              options.forEach(option => {
+                  option.style.pointerEvents = 'auto';
+                  option.classList.remove('correct', 'incorrect');
+              });
+          }, 2000);
+      }
+
+      function updateGlucose(value) {
+          document.getElementById('glucoseLevel').textContent = `Nivel de glucosa: ${value} mg/dL`;
+          let response;
+          if (value < 80) {
+              response = 'Baja producción de insulina - Riesgo de hipoglucemia';
+          } else if (value > 140) {
+              response = 'Alta producción de insulina - Riesgo de hiperglucemia';
+          } else {
+              response = 'Producción normal de insulina';
+          }
+          document.getElementById('insulinResponse').textContent = `Respuesta de insulina: ${response}`;
+          completedActivities.add(currentModule + '-slider');
+      }
+
+      function updateNerveSpeed(value) {
+          document.getElementById('nerveThickness').textContent = `Grosor de fibra: ${value} μm`;
+          const speed = value * 10;
+          document.getElementById('transmissionSpeed').textContent = `Velocidad de transmisión: ${speed} m/s`;
+          completedActivities.add(currentModule + '-slider');
+      }
+
+      function updateCycle(value) {
+          document.getElementById('cycleDay').textContent = `Día: ${value}`;
+          let phase, hormone;
+
+          if (value <= 5) {
+              phase = 'Menstruación';
+              hormone = 'Bajos niveles hormonales';
+          } else if (value <= 13) {
+              phase = 'Fase Folicular';
+              hormone = 'Aumento de FSH y estrógenos';
+          } else if (value <= 15) {
+              phase = 'Ovulación';
+              hormone = 'Pico de LH';
+          } else {
+              phase = 'Fase Lútea';
+              hormone = 'Altos niveles de progesterona';
+          }
+
+          document.getElementById('cyclePhase').textContent = `Fase: ${phase}`;
+          document.getElementById('hormoneLevel').textContent = `Nivel hormonal: ${hormone}`;
+          completedActivities.add(currentModule + '-slider');
+      }
+
+      function updateDivisionTime(value) {
+          document.getElementById('temperature').textContent = `Temperatura: ${value}°C`;
+          let time;
+
+          if (value < 25) {
+              time = 48;
+          } else if (value < 30) {
+              time = 36;
+          } else if (value < 35) {
+              time = 28;
+          } else if (value <= 40) {
+              time = 24;
+          } else {
+              time = 'División inhibida';
+          }
+
+          document.getElementById('divisionTime').textContent = `Tiempo de división: ${time} horas`;
+          completedActivities.add(currentModule + '-slider');
+      }
+
+      function showFeedback(message, type) {
+          const feedback = document.createElement('div');
+          feedback.className = `feedback ${type}`;
+          feedback.textContent = message;
+
+          const currentContent = document.querySelector('.content[style*="block"]');
+          if (currentContent) {
+              currentContent.appendChild(feedback);
+
+              setTimeout(() => {
+                  feedback.remove();
+              }, 3000);
+          }
+      }
+
+      function showProgress() {
+          const progressDiv = document.getElementById('progress');
+          const progressFill = document.getElementById('progressFill');
+          const progressText = document.getElementById('progressText');
+
+          const percentage = Math.round((completedActivities.size / totalActivities) * 100);
+
+          progressDiv.style.display = 'block';
+          progressFill.style.width = percentage + '%';
+          progressText.textContent = `Progreso: ${percentage}% (${completedActivities.size}/${totalActivities} actividades completadas)`;
+      }
+
+      function resetAll() {
+          completedActivities.clear();
+
+          // Reset drag and drop
+          document.querySelectorAll('.drag-item').forEach(item => {
+              item.style.display = 'inline-block';
+          });
+
+          document.querySelectorAll('.drop-zone').forEach(zone => {
+              zone.classList.remove('filled');
+              zone.textContent = zone.dataset.gland || zone.dataset.system || zone.dataset.order + 'ª Etapa' || zone.dataset.order + 'ª Fase';
+          });
+
+          // Reset sliders
+          document.querySelectorAll('.slider').forEach(slider => {
+              slider.value = slider.getAttribute('value');
+          });
+
+          // Reset progress
+          document.getElementById('progress').style.display = 'none';
+
+          // Hide all content
+          document.querySelectorAll('.content').forEach(content => {
+              content.style.display = 'none';
+          });
+
+          showFeedback('¡Todo reiniciado! Puedes comenzar de nuevo.', 'success');
+      }
+
+      // Initialize tooltips and accessibility
+      document.addEventListener('DOMContentLoaded', function() {
+          // Add keyboard navigation
+          document.addEventListener('keydown', function(e) {
+              if (e.key === 'Escape') {
+                  document.querySelectorAll('.content').forEach(content => {
+                      content.style.display = 'none';
+                  });
+              }
+          });
+      });
+    </script>
+  </body>
+</html>
