@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Modelo Atómico Interactivo</title>
+  <link rel="icon" href="../img/Misael Pastrana PNG.png">
+  <style>
+    .nucleo {
+      width: 80px;
+      height: 80px;
+      background: gold;
+      border-radius: 50%;
+      position: absolute;
+      top: 200px;
+      left: 200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .orbita {
+      border: 1px dashed gray;
+      border-radius: 50%;
+      position: absolute;
+      top: 200px;
+      left: 200px;
+    }
+    .electron {
+      width: 15px;
+      height: 15px;
+      background: cyan;
+      border-radius: 50%;
+      position: absolute;
+    }
+  </style>
+</head>
+<body>
+  <div id="nucleo" class="nucleo">⚛</div>
+
+  <!-- Órbitas -->
+  <div class="orbita" style="width:120px;height:120px;top:180px;left:180px;"></div>
+  <div class="orbita" style="width:200px;height:200px;top:140px;left:140px;"></div>
+  <div class="orbita" style="width:280px;height:280px;top:100px;left:100px;"></div>
+
+  <p id="mensaje">Haz clic en el núcleo para obtener un elemento</p>
+
+  <script>
+    const elementos = [
+      { simbolo: "H", nombre: "Hidrógeno", numero: 1 },
+      { simbolo: "He", nombre: "Helio", numero: 2 },
+      { simbolo: "Li", nombre: "Litio", numero: 3 },
+      { simbolo: "C", nombre: "Carbono", numero: 6 },
+      { simbolo: "O", nombre: "Oxígeno", numero: 8 },
+      { simbolo: "Ne", nombre: "Neón", numero: 10 }
+    ];
+
+    let elementoActual = null;
+    let electrones = [];
+
+    const nucleo = document.getElementById("nucleo");
+    const mensaje = document.getElementById("mensaje");
+
+    // Al presionar el núcleo, selecciona un elemento
+    nucleo.addEventListener("click", () => {
+      elementoActual = elementos[Math.floor(Math.random() * elementos.length)];
+      electrones = []; // limpiar electrones anteriores
+      document.querySelectorAll(".electron").forEach(e => e.remove());
+      mensaje.textContent = `Elemento seleccionado: ${elementoActual.nombre} (${elementoActual.simbolo})`;
+    });
+
+    // Al hacer clic en una órbita, agrega electrones automáticamente
+    document.querySelectorAll(".orbita").forEach((orbita, index) => {
+      orbita.addEventListener("click", () => {
+        if (!elementoActual) {
+          mensaje.textContent = "Primero selecciona un elemento (haz clic en el núcleo)";
+          return;
+        }
+
+        // capacidad máxima de cada nivel
+        const capacidades = [2, 8, 18];
+        let maxElectrones = capacidades[index];
+        
+        // cuántos electrones hay ya en esa órbita
+        let existentes = electrones.filter(e => e.orbita === index).length;
+        
+        if (existentes < maxElectrones && electrones.length < elementoActual.numero) {
+          const angulo = (existentes / maxElectrones) * 2 * Math.PI;
+          const radio = (orbita.offsetWidth / 2);
+          const centroX = orbita.offsetLeft + radio;
+          const centroY = orbita.offsetTop + radio;
+          const x = centroX + radio * Math.cos(angulo) - 7;
+          const y = centroY + radio * Math.sin(angulo) - 7;
+          
+          const e = document.createElement("div");
+          e.classList.add("electron");
+          e.style.left = x + "px";
+          e.style.top = y + "px";
+          document.body.appendChild(e);
+
+          electrones.push({ orbita: index });
+        }
+
+        // Validar si ya se completó
+        if (electrones.length === elementoActual.numero) {
+          mensaje.textContent = `¡Correcto! Has ubicado los ${elementoActual.numero} electrones de ${elementoActual.nombre}`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

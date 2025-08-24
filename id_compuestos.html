@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Identificador de compuestos: óxidos, hidruros, hidróxidos y ácidos</title>
+  <link rel="icon" href="img/Misael Pastrana PNG.png">
+  <style>
+    :root{
+      --bg: #0f172a;
+      --panel: #111827ee;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --brand: #38bdf8;
+      --ok: #22c55e;
+      --warn:#f59e0b;
+      --err: #ef4444;
+      --chip:#1f2937;
+    }
+    *{box-sizing:border-box}
+
+    /* === HEADER PRINCIPAL === */
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #004aad, #00b4d8);
+      color: white;
+      padding: 15px 30px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+
+    .main-header img {
+      height: 10rem;
+    }
+
+    .header-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: bold;
+    }
+
+    .header-center p {
+      margin: 5px 0 0;
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    /* === BODY Y APP === */
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 700px at 80% -10%, #0b1222 20%, transparent 60%),
+                  radial-gradient(1000px 600px at -10% 120%, #0b1222 20%, transparent 70%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    /* Intro secundaria */
+    .intro {
+      max-width:980px;
+      margin:40px auto 10px;
+      padding:0 16px;
+      text-align: center;
+    }
+    .intro h2{font-size: clamp(24px, 4vw, 40px); margin: 0 0 8px;}
+    .intro p.sub{color:var(--muted); margin:0}
+
+    .app{ max-width:980px; margin: 20px auto 60px; padding: 16px; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      padding: 18px; backdrop-filter: blur(8px);
+    }
+    .grid{ display:grid; grid-template-columns: 1.2fr 1fr; gap:16px }
+    @media (max-width: 900px){ .grid{grid-template-columns: 1fr;}}
+
+    label{ display:block; font-weight:600; margin-bottom:8px }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+
+    input[type="text"]{
+      flex:1; min-width: 200px; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1); background:#0b1220; color:var(--text);
+      outline: none; font-size: 16px; box-shadow: inset 0 0 0 999px rgba(255,255,255,0.02);
+    }
+    input[type="text"]::placeholder{ color:#6b7280 }
+
+    button{
+      padding: 10px 14px; border-radius: 12px; border:1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(180deg, #0ea5e9, #0284c7); color:white; font-weight:700;
+      cursor:pointer; transition: transform .06s ease, filter .2s ease; box-shadow: 0 6px 18px rgba(2,132,199,.35);
+    }
+    button:hover{ filter:brightness(1.05)}
+    button:active{ transform: translateY(1px) }
+
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px }
+    .chip{
+      background:var(--chip); border:1px solid rgba(255,255,255,0.08); color:var(--text);
+      padding:6px 10px; border-radius:999px; font-size:13px; cursor:pointer;
+    }
+
+    .result{
+      border-left: 4px solid var(--brand); padding-left: 12px; margin-top: 14px;
+    }
+    .result h3{ margin: 6px 0 8px; font-size: 20px }
+    .pill{ display:inline-block; padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px; }
+    .ok{ background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.3); color:#86efac }
+    .warn{ background: rgba(245,158,11,.15); border: 1px solid rgba(245,158,11,.3); color:#fcd34d }
+    .err{ background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3); color:#fca5a5 }
+
+    .cols{ display:grid; grid-template-columns: 1fr 1fr; gap:12px }
+    @media (max-width: 640px){ .cols{grid-template-columns:1fr} }
+
+    .tiny{ color:var(--muted); font-size: 13px }
+    table{ width:100%; border-collapse: collapse; }
+    th, td{ text-align:left; padding:8px 6px; border-bottom:1px dashed rgba(255,255,255,0.08) }
+    code.k{ background:#0b1220; border:1px solid rgba(255,255,255,0.08); padding:2px 6px; border-radius:6px }
+
+    .examples{ margin-top: 6px }
+    .examples button{ background:#111827; border:1px dashed rgba(255,255,255,0.15); box-shadow:none }
+
+    footer{ color:var(--muted); text-align:center; padding: 32px 16px }
+  </style>
+</head>
+<body>
+   <!-- HEADER PRINCIPAL -->
+  <header class="main-header">
+    <!-- Logo a la izquierda -->
+    <img src="img/pngwing.com (5).png" alt="Átomo">
+
+    <!-- Nombre de la institución en el centro -->
+    <div class="header-center">
+      <h1>INSTITUCIÓN EDUCATIVA MISAEL PASTRANA BORRERO</h1>
+      <p>FERIA DE LA CIENCIA 2025</p>
+    </div>
+
+    <!-- Imagen de átomo a la derecha -->
+    <a href="index.html" style="cursor: pointer;"><img src="img/Misael Pastrana PNG.png" alt="Logo Institución"></a>
+  </header>
+
+  <!-- Intro secundaria -->
+  <section class="intro">
+    <h2>Identificador de compuestos</h2>
+    <p class="sub">Escribe una fórmula y presiona <strong>Analizar</strong> para conocer su clasificación.</p>
+  </section>
+
+  <main class="app">
+    <div class="grid">
+      <section class="card">
+        <label for="formula">Fórmula química</label>
+        <div class="row">
+          <input id="formula" type="text" placeholder="Ej.: Ca(OH)2, H2SO4, NaH, CO2" />
+          <button id="analizarBtn">Analizar</button>
+        </div>
+        <div class="chips examples" aria-label="Ejemplos rápidos">
+          <span class="chip" data-f="Na2O">Na2O</span>
+          <span class="chip" data-f="Fe2O3">Fe2O3</span>
+          <span class="chip" data-f="CO2">CO2</span>
+          <span class="chip" data-f="NaH">NaH</span>
+          <span class="chip" data-f="CaH2">CaH2</span>
+          <span class="chip" data-f="CH4">CH4</span>
+          <span class="chip" data-f="NH3">NH3</span>
+          <span class="chip" data-f="NaOH">NaOH</span>
+          <span class="chip" data-f="Ca(OH)2">Ca(OH)2</span>
+          <span class="chip" data-f="HCl">HCl</span>
+          <span class="chip" data-f="H2S">H2S</span>
+          <span class="chip" data-f="H2SO4">H2SO4</span>
+          <span class="chip" data-f="HNO3">HNO3</span>
+        </div>
+
+        <div id="out" class="result" style="display:none"></div>
+      </section>
+
+      <aside id="rulesCard" class="card" style="display:none">
+        <h3 style="margin:0 0 8px">Reglas usadas (simplificadas)</h3>
+        <ul class="tiny" style="margin:0 0 6px 16px">
+          <li><strong>Hidróxido:</strong> contiene el grupo <code>OH</code> y un metal.</li>
+          <li><strong>Ácido (hidrácido):</strong> inicia con H y no tiene O.</li>
+          <li><strong>Ácido (oxoácido):</strong> inicia con H y tiene O + no metal.</li>
+          <li><strong>Óxido:</strong> solo contiene O y otro elemento.</li>
+          <li><strong>Hidruro:</strong> solo H y otro elemento, sin O.</li>
+        </ul>
+        <p class="tiny">Aviso: se ignoran casos avanzados. Úsalo como apoyo didáctico básico.</p>
+      </aside>
+    </div>
+
+    <section id="interpretCard" class="card" style="margin-top:16px; display:none">
+      <h3 style="margin:0 0 6px">Cómo interpretar el resultado</h3>
+      <div class="cols">
+        <div>
+          <table>
+            <tbody>
+              <tr><th>Clasificación</th><td>Tipo global del compuesto.</td></tr>
+              <tr><th>Subtipo</th><td>Detalle específico.</td></tr>
+              <tr><th>Elementos</th><td>Conteo de átomos.</td></tr>
+              <tr><th>Razonamiento</th><td>Reglas activadas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p class="tiny">Sugerencia: escribe el nombre tradicional y/o de Stock del compuesto identificado.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2025 <br> Julio Andrés Casanova Ramírez & Daniel David Rojas Medina. <br>1102✨
+  </footer>
+
+
+<script>
+// --- Analizador de fórmula ---
+function analizar(formula) {
+  const regex = /([A-Z][a-z]?)(\d*)/g;
+  let match, compuestos = {};
+
+  while ((match = regex.exec(formula)) !== null) {
+    let simbolo = match[1];
+    let cantidad = parseInt(match[2] || "1", 10);
+    compuestos[simbolo] = (compuestos[simbolo] || 0) + cantidad;
+  }
+
+  return clasificar(compuestos, formula);
+}
+
+// --- Clasificación básica ---
+function clasificar(elementosEncontrados, formula) {
+  const simbolos = Object.keys(elementosEncontrados);
+
+  if (/OH/.test(formula)) {
+    return { tipo: "Hidróxido", elementos: elementosEncontrados, razonamiento: "Contiene el grupo OH y un metal." };
+  }
+  if (/^H[^O]/.test(formula)) {
+    return { tipo: "Ácido hidrácido", elementos: elementosEncontrados, razonamiento: "Inicia con H y no tiene oxígeno." };
+  }
+  if (/^H.*O/.test(formula)) {
+    return { tipo: "Oxoácido", elementos: elementosEncontrados, razonamiento: "Inicia con H y contiene oxígeno." };
+  }
+  if (/O/.test(formula) && simbolos.length === 2) {
+    return { tipo: "Óxido", elementos: elementosEncontrados, razonamiento: "Contiene oxígeno y otro elemento." };
+  }
+  if (/H/.test(formula) && !/O/.test(formula) && simbolos.length === 2) {
+    return { tipo: "Hidruro", elementos: elementosEncontrados, razonamiento: "Contiene hidrógeno y otro elemento, sin oxígeno." };
+  }
+
+  return { tipo: "Compuesto desconocido", elementos: elementosEncontrados, razonamiento: "No coincide con las reglas simplificadas." };
+}
+
+// --- Render de resultados ---
+function render(resultado) {
+  const out = document.getElementById("out");
+  if (!resultado) {
+    out.style.display = "none";
+    return;
+  }
+  out.style.display = "block";
+  out.innerHTML = `
+    <h3>Resultado</h3>
+    <p><strong>Clasificación:</strong> ${resultado.tipo}</p>
+    <p><strong>Elementos:</strong> ${Object.entries(resultado.elementos)
+      .map(([e, c]) => `${e}<sub>${c}</sub>`)
+      .join(", ")}</p>
+    <p><strong>Razonamiento:</strong> ${resultado.razonamiento}</p>
+  `;
+  document.getElementById("rulesCard").style.display = "block";
+  document.getElementById("interpretCard").style.display = "block";
+}
+
+// --- Eventos UI ---
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("analizarBtn");
+  const input = document.getElementById("formula");
+
+  btn.addEventListener("click", () => {
+    const formula = input.value.trim();
+    if (formula) {
+      render(analizar(formula));
+    }
+  });
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      input.value = chip.dataset.f;
+      render(analizar(input.value));
+    });
+  });
+});
+</script>
+
+</body>
+</html>

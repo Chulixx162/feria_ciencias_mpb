@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biología Interactiva</title>
+    <link rel="icon" href="../img/Misael Pastrana PNG.png">
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
@@ -15,7 +16,43 @@
         padding: 0;
         box-sizing: border-box;
       }
+      .main-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 40px;
+        background: linear-gradient(
+          90deg,
+          #6366f1,
+          #3b82f6
+        ); /* morado -> azul */
+        color: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
 
+      .main-header img {
+        height: 10rem;
+      }
+
+      .header-center {
+        text-align: center;
+        flex: 1;
+      }
+
+      .header-center h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #f9fafb;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .header-center p {
+        margin: 5px 0 0;
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #e0e7ff; /* un celeste claro */
+      }
       body {
         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
           Roboto, sans-serif;
@@ -446,7 +483,20 @@
   </head>
   <body>
     <div class="container">
-      <h1>🧬 Biología Interactiva</h1>
+      <header class="main-header">
+        <!-- Logo -->
+        <a href="../index.html" style="cursor: pointer;"><img src="../img/Misael Pastrana PNG.png" alt="Logo Institución"></a>
+
+        <!-- Nombre institución y feria -->
+        <div class="header-center">
+          <h1>INSTITUCIÓN EDUCATIVA MISAEL PASTRANA BORRERO</h1>
+          <p>FERIA DE LA CIENCIA 2025</p>
+        </div>
+
+        <!-- Icono átomo -->
+        <img src="../img/cora.png" alt="Átomo" />
+      </header>
+      <center><h2 style="font-size: 3rem; margin-bottom: 1rem;">🧬 Biología Interactiva</h2></center>
 
       <div class="modules">
         <div class="module" onclick="showContent('endocrino')">
@@ -494,7 +544,8 @@
         </div>
       </div>
 
-      <!-- ... existing code ... --> <!-- Sistema Endocrino, Excretor e
+      <!-- ... existing code ... -->
+      <!-- Sistema Endocrino, Excretor e
       Inmunológico -->
       <div id="endocrino" class="content">
         <h3>Sistema Endocrino, Excretor e Inmunológico</h3>
@@ -529,7 +580,7 @@
           </div>
         </div>
 
-        <div class="quiz" style="color: black;">
+        <div class="quiz" style="color: black">
           <h4>❓ Quiz: Sistema Excretor</h4>
           <p><strong>¿Cuál es la función principal de los riñones?</strong></p>
           <div class="quiz-option" onclick="checkAnswer(this, false)">
@@ -546,7 +597,7 @@
           </div>
         </div>
 
-        <div class="slider-container" style="color: black;">
+        <div class="slider-container" style="color: black">
           <h4>🎚️ Simulador: Nivel de Glucosa en Sangre</h4>
           <p>Ajusta el nivel de glucosa y observa la respuesta del páncreas:</p>
           <input
@@ -783,284 +834,312 @@
 
     <script>
       // ... existing code ...
-      let currentModule = '';
+      let currentModule = "";
       let completedActivities = new Set();
       let totalActivities = 12; // 4 modules × 3 activities each
 
       function showContent(moduleId) {
-          // Hide all content
-          const contents = document.querySelectorAll('.content');
-          contents.forEach(content => content.style.display = 'none');
+        // Hide all content
+        const contents = document.querySelectorAll(".content");
+        contents.forEach((content) => (content.style.display = "none"));
 
-          // Show selected content
-          document.getElementById(moduleId).style.display = 'block';
-          currentModule = moduleId;
+        // Show selected content
+        document.getElementById(moduleId).style.display = "block";
+        currentModule = moduleId;
       }
 
       // Drag and Drop functionality
       let draggedElement = null;
 
-      document.addEventListener('dragstart', function(e) {
-          if (e.target.classList.contains('drag-item')) {
-              draggedElement = e.target;
-              e.target.style.opacity = '0.5';
-          }
+      document.addEventListener("dragstart", function (e) {
+        if (e.target.classList.contains("drag-item")) {
+          draggedElement = e.target;
+          e.target.style.opacity = "0.5";
+        }
       });
 
-      document.addEventListener('dragend', function(e) {
-          if (e.target.classList.contains('drag-item')) {
-              e.target.style.opacity = '1';
-          }
+      document.addEventListener("dragend", function (e) {
+        if (e.target.classList.contains("drag-item")) {
+          e.target.style.opacity = "1";
+        }
       });
 
-      document.addEventListener('dragover', function(e) {
-          e.preventDefault();
+      document.addEventListener("dragover", function (e) {
+        e.preventDefault();
       });
 
-      document.addEventListener('dragenter', function(e) {
-          if (e.target.classList.contains('drop-zone')) {
-              e.target.classList.add('drag-over');
-          }
+      document.addEventListener("dragenter", function (e) {
+        if (e.target.classList.contains("drop-zone")) {
+          e.target.classList.add("drag-over");
+        }
       });
 
-      document.addEventListener('dragleave', function(e) {
-          if (e.target.classList.contains('drop-zone')) {
-              e.target.classList.remove('drag-over');
-          }
+      document.addEventListener("dragleave", function (e) {
+        if (e.target.classList.contains("drop-zone")) {
+          e.target.classList.remove("drag-over");
+        }
       });
 
-      document.addEventListener('drop', function(e) {
-          e.preventDefault();
-          if (e.target.classList.contains('drop-zone') && draggedElement) {
-              e.target.classList.remove('drag-over');
+      document.addEventListener("drop", function (e) {
+        e.preventDefault();
+        if (e.target.classList.contains("drop-zone") && draggedElement) {
+          e.target.classList.remove("drag-over");
 
-              // Check if the drop is correct
-              const isCorrect = checkDragDrop(draggedElement, e.target);
+          // Check if the drop is correct
+          const isCorrect = checkDragDrop(draggedElement, e.target);
 
-              if (isCorrect) {
-                  e.target.textContent = draggedElement.textContent;
-                  e.target.classList.add('filled');
-                  draggedElement.style.display = 'none';
+          if (isCorrect) {
+            e.target.textContent = draggedElement.textContent;
+            e.target.classList.add("filled");
+            draggedElement.style.display = "none";
 
-                  // Show success feedback
-                  showFeedback('¡Correcto! Bien hecho.', 'success');
-                  completedActivities.add(currentModule + '-drag');
-              } else {
-                  showFeedback('Inténtalo de nuevo. Esa no es la respuesta correcta.', 'error');
-              }
+            // Show success feedback
+            showFeedback("¡Correcto! Bien hecho.", "success");
+            completedActivities.add(currentModule + "-drag");
+          } else {
+            showFeedback(
+              "Inténtalo de nuevo. Esa no es la respuesta correcta.",
+              "error"
+            );
           }
+        }
       });
 
       function checkDragDrop(dragItem, dropZone) {
-          const hormone = dragItem.dataset.hormone;
-          const gland = dropZone.dataset.gland;
-          const part = dragItem.dataset.part;
-          const system = dropZone.dataset.system;
-          const stage = dragItem.dataset.stage;
-          const order = dropZone.dataset.order;
-          const phase = dragItem.dataset.phase;
+        const hormone = dragItem.dataset.hormone;
+        const gland = dropZone.dataset.gland;
+        const part = dragItem.dataset.part;
+        const system = dropZone.dataset.system;
+        const stage = dragItem.dataset.stage;
+        const order = dropZone.dataset.order;
+        const phase = dragItem.dataset.phase;
 
-          // Sistema Endocrino
-          if (hormone && gland) {
-              const matches = {
-                  'insulina': 'pancreas',
-                  'tiroxina': 'tiroides',
-                  'adrenalina': 'suprarrenales',
-                  'cortisol': 'suprarrenales2'
-              };
-              return matches[hormone] === gland;
-          }
+        // Sistema Endocrino
+        if (hormone && gland) {
+          const matches = {
+            insulina: "pancreas",
+            tiroxina: "tiroides",
+            adrenalina: "suprarrenales",
+            cortisol: "suprarrenales2",
+          };
+          return matches[hormone] === gland;
+        }
 
-          // Sistema Nervioso
-          if (part && system) {
-              const matches = {
-                  'cerebro': 'central',
-                  'cerebelo': 'central2',
-                  'medula': 'central3',
-                  'nervios': 'periferico'
-              };
-              return matches[part] === system;
-          }
+        // Sistema Nervioso
+        if (part && system) {
+          const matches = {
+            cerebro: "central",
+            cerebelo: "central2",
+            medula: "central3",
+            nervios: "periferico",
+          };
+          return matches[part] === system;
+        }
 
-          // Reproducción Humana
-          if (stage && order) {
-              const matches = {
-                  'cigoto': '1',
-                  'blastula': '2',
-                  'gastrula': '3',
-                  'embrion': '4'
-              };
-              return matches[stage] === order;
-          }
+        // Reproducción Humana
+        if (stage && order) {
+          const matches = {
+            cigoto: "1",
+            blastula: "2",
+            gastrula: "3",
+            embrion: "4",
+          };
+          return matches[stage] === order;
+        }
 
-          // Reproducción Celular
-          if (phase && order) {
-              const matches = {
-                  'profase': '1',
-                  'metafase': '2',
-                  'anafase': '3',
-                  'telofase': '4'
-              };
-              return matches[phase] === order;
-          }
+        // Reproducción Celular
+        if (phase && order) {
+          const matches = {
+            profase: "1",
+            metafase: "2",
+            anafase: "3",
+            telofase: "4",
+          };
+          return matches[phase] === order;
+        }
 
-          return false;
+        return false;
       }
 
       function checkAnswer(element, isCorrect) {
-          const options = element.parentNode.querySelectorAll('.quiz-option');
-          options.forEach(option => {
-              option.style.pointerEvents = 'none';
-              if (option === element) {
-                  if (isCorrect) {
-                      option.classList.add('correct');
-                      showFeedback('¡Excelente! Respuesta correcta.', 'success');
-                      completedActivities.add(currentModule + '-quiz');
-                  } else {
-                      option.classList.add('incorrect');
-                      showFeedback('Respuesta incorrecta. Inténtalo de nuevo.', 'error');
-                  }
-              }
-          });
+        const options = element.parentNode.querySelectorAll(".quiz-option");
+        options.forEach((option) => {
+          option.style.pointerEvents = "none";
+          if (option === element) {
+            if (isCorrect) {
+              option.classList.add("correct");
+              showFeedback("¡Excelente! Respuesta correcta.", "success");
+              completedActivities.add(currentModule + "-quiz");
+            } else {
+              option.classList.add("incorrect");
+              showFeedback(
+                "Respuesta incorrecta. Inténtalo de nuevo.",
+                "error"
+              );
+            }
+          }
+        });
 
-          setTimeout(() => {
-              options.forEach(option => {
-                  option.style.pointerEvents = 'auto';
-                  option.classList.remove('correct', 'incorrect');
-              });
-          }, 2000);
+        setTimeout(() => {
+          options.forEach((option) => {
+            option.style.pointerEvents = "auto";
+            option.classList.remove("correct", "incorrect");
+          });
+        }, 2000);
       }
 
       function updateGlucose(value) {
-          document.getElementById('glucoseLevel').textContent = `Nivel de glucosa: ${value} mg/dL`;
-          let response;
-          if (value < 80) {
-              response = 'Baja producción de insulina - Riesgo de hipoglucemia';
-          } else if (value > 140) {
-              response = 'Alta producción de insulina - Riesgo de hiperglucemia';
-          } else {
-              response = 'Producción normal de insulina';
-          }
-          document.getElementById('insulinResponse').textContent = `Respuesta de insulina: ${response}`;
-          completedActivities.add(currentModule + '-slider');
+        document.getElementById(
+          "glucoseLevel"
+        ).textContent = `Nivel de glucosa: ${value} mg/dL`;
+        let response;
+        if (value < 80) {
+          response = "Baja producción de insulina - Riesgo de hipoglucemia";
+        } else if (value > 140) {
+          response = "Alta producción de insulina - Riesgo de hiperglucemia";
+        } else {
+          response = "Producción normal de insulina";
+        }
+        document.getElementById(
+          "insulinResponse"
+        ).textContent = `Respuesta de insulina: ${response}`;
+        completedActivities.add(currentModule + "-slider");
       }
 
       function updateNerveSpeed(value) {
-          document.getElementById('nerveThickness').textContent = `Grosor de fibra: ${value} μm`;
-          const speed = value * 10;
-          document.getElementById('transmissionSpeed').textContent = `Velocidad de transmisión: ${speed} m/s`;
-          completedActivities.add(currentModule + '-slider');
+        document.getElementById(
+          "nerveThickness"
+        ).textContent = `Grosor de fibra: ${value} μm`;
+        const speed = value * 10;
+        document.getElementById(
+          "transmissionSpeed"
+        ).textContent = `Velocidad de transmisión: ${speed} m/s`;
+        completedActivities.add(currentModule + "-slider");
       }
 
       function updateCycle(value) {
-          document.getElementById('cycleDay').textContent = `Día: ${value}`;
-          let phase, hormone;
+        document.getElementById("cycleDay").textContent = `Día: ${value}`;
+        let phase, hormone;
 
-          if (value <= 5) {
-              phase = 'Menstruación';
-              hormone = 'Bajos niveles hormonales';
-          } else if (value <= 13) {
-              phase = 'Fase Folicular';
-              hormone = 'Aumento de FSH y estrógenos';
-          } else if (value <= 15) {
-              phase = 'Ovulación';
-              hormone = 'Pico de LH';
-          } else {
-              phase = 'Fase Lútea';
-              hormone = 'Altos niveles de progesterona';
-          }
+        if (value <= 5) {
+          phase = "Menstruación";
+          hormone = "Bajos niveles hormonales";
+        } else if (value <= 13) {
+          phase = "Fase Folicular";
+          hormone = "Aumento de FSH y estrógenos";
+        } else if (value <= 15) {
+          phase = "Ovulación";
+          hormone = "Pico de LH";
+        } else {
+          phase = "Fase Lútea";
+          hormone = "Altos niveles de progesterona";
+        }
 
-          document.getElementById('cyclePhase').textContent = `Fase: ${phase}`;
-          document.getElementById('hormoneLevel').textContent = `Nivel hormonal: ${hormone}`;
-          completedActivities.add(currentModule + '-slider');
+        document.getElementById("cyclePhase").textContent = `Fase: ${phase}`;
+        document.getElementById(
+          "hormoneLevel"
+        ).textContent = `Nivel hormonal: ${hormone}`;
+        completedActivities.add(currentModule + "-slider");
       }
 
       function updateDivisionTime(value) {
-          document.getElementById('temperature').textContent = `Temperatura: ${value}°C`;
-          let time;
+        document.getElementById(
+          "temperature"
+        ).textContent = `Temperatura: ${value}°C`;
+        let time;
 
-          if (value < 25) {
-              time = 48;
-          } else if (value < 30) {
-              time = 36;
-          } else if (value < 35) {
-              time = 28;
-          } else if (value <= 40) {
-              time = 24;
-          } else {
-              time = 'División inhibida';
-          }
+        if (value < 25) {
+          time = 48;
+        } else if (value < 30) {
+          time = 36;
+        } else if (value < 35) {
+          time = 28;
+        } else if (value <= 40) {
+          time = 24;
+        } else {
+          time = "División inhibida";
+        }
 
-          document.getElementById('divisionTime').textContent = `Tiempo de división: ${time} horas`;
-          completedActivities.add(currentModule + '-slider');
+        document.getElementById(
+          "divisionTime"
+        ).textContent = `Tiempo de división: ${time} horas`;
+        completedActivities.add(currentModule + "-slider");
       }
 
       function showFeedback(message, type) {
-          const feedback = document.createElement('div');
-          feedback.className = `feedback ${type}`;
-          feedback.textContent = message;
+        const feedback = document.createElement("div");
+        feedback.className = `feedback ${type}`;
+        feedback.textContent = message;
 
-          const currentContent = document.querySelector('.content[style*="block"]');
-          if (currentContent) {
-              currentContent.appendChild(feedback);
+        const currentContent = document.querySelector(
+          '.content[style*="block"]'
+        );
+        if (currentContent) {
+          currentContent.appendChild(feedback);
 
-              setTimeout(() => {
-                  feedback.remove();
-              }, 3000);
-          }
+          setTimeout(() => {
+            feedback.remove();
+          }, 3000);
+        }
       }
 
       function showProgress() {
-          const progressDiv = document.getElementById('progress');
-          const progressFill = document.getElementById('progressFill');
-          const progressText = document.getElementById('progressText');
+        const progressDiv = document.getElementById("progress");
+        const progressFill = document.getElementById("progressFill");
+        const progressText = document.getElementById("progressText");
 
-          const percentage = Math.round((completedActivities.size / totalActivities) * 100);
+        const percentage = Math.round(
+          (completedActivities.size / totalActivities) * 100
+        );
 
-          progressDiv.style.display = 'block';
-          progressFill.style.width = percentage + '%';
-          progressText.textContent = `Progreso: ${percentage}% (${completedActivities.size}/${totalActivities} actividades completadas)`;
+        progressDiv.style.display = "block";
+        progressFill.style.width = percentage + "%";
+        progressText.textContent = `Progreso: ${percentage}% (${completedActivities.size}/${totalActivities} actividades completadas)`;
       }
 
       function resetAll() {
-          completedActivities.clear();
+        completedActivities.clear();
 
-          // Reset drag and drop
-          document.querySelectorAll('.drag-item').forEach(item => {
-              item.style.display = 'inline-block';
-          });
+        // Reset drag and drop
+        document.querySelectorAll(".drag-item").forEach((item) => {
+          item.style.display = "inline-block";
+        });
 
-          document.querySelectorAll('.drop-zone').forEach(zone => {
-              zone.classList.remove('filled');
-              zone.textContent = zone.dataset.gland || zone.dataset.system || zone.dataset.order + 'ª Etapa' || zone.dataset.order + 'ª Fase';
-          });
+        document.querySelectorAll(".drop-zone").forEach((zone) => {
+          zone.classList.remove("filled");
+          zone.textContent =
+            zone.dataset.gland ||
+            zone.dataset.system ||
+            zone.dataset.order + "ª Etapa" ||
+            zone.dataset.order + "ª Fase";
+        });
 
-          // Reset sliders
-          document.querySelectorAll('.slider').forEach(slider => {
-              slider.value = slider.getAttribute('value');
-          });
+        // Reset sliders
+        document.querySelectorAll(".slider").forEach((slider) => {
+          slider.value = slider.getAttribute("value");
+        });
 
-          // Reset progress
-          document.getElementById('progress').style.display = 'none';
+        // Reset progress
+        document.getElementById("progress").style.display = "none";
 
-          // Hide all content
-          document.querySelectorAll('.content').forEach(content => {
-              content.style.display = 'none';
-          });
+        // Hide all content
+        document.querySelectorAll(".content").forEach((content) => {
+          content.style.display = "none";
+        });
 
-          showFeedback('¡Todo reiniciado! Puedes comenzar de nuevo.', 'success');
+        showFeedback("¡Todo reiniciado! Puedes comenzar de nuevo.", "success");
       }
 
       // Initialize tooltips and accessibility
-      document.addEventListener('DOMContentLoaded', function() {
-          // Add keyboard navigation
-          document.addEventListener('keydown', function(e) {
-              if (e.key === 'Escape') {
-                  document.querySelectorAll('.content').forEach(content => {
-                      content.style.display = 'none';
-                  });
-              }
-          });
+      document.addEventListener("DOMContentLoaded", function () {
+        // Add keyboard navigation
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            document.querySelectorAll(".content").forEach((content) => {
+              content.style.display = "none";
+            });
+          }
+        });
       });
     </script>
   </body>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Concurso Interactivo - Química</title>
+  <link rel="icon" href="img/Misael Pastrana PNG.png">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #007bff, #00d4ff);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #3f589d,#142f6c);
+      color: white;
+      padding: 15px 30px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+
+    .main-header img {
+      height: 10rem;
+    }
+
+    .header-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: bold;
+    }
+
+    .header-center p {
+      margin: 5px 0 0;
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+    .container {
+      width: 95%;
+      max-width: 820px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      text-align: center;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+    h1 { margin-bottom: 14px; font-size: 2.2rem; }
+    h2 { margin: 6px 0 16px; }
+    p { margin: 0 0 8px; }
+    .row { display: grid; gap: 10px; }
+    .row.cols-3 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .row.cols-2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    button {
+      background: #00d4ff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 30px;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.25s;
+      margin: 6px;
+    }
+    button:hover { background: #fff; color: #007bff; transform: translateY(-2px); }
+    .ghost { background: transparent; border: 1px solid #00d4ff; color: #00d4ff; }
+    .ghost:hover { background: #00d4ff; color: #002a4d; }
+
+    .hidden { display: none; }
+    .question { font-size: 1.25rem; margin: 16px 0; }
+    .answer { font-size: 1.15rem; margin-top: 14px; font-weight: bold; color: #ffeb3b; }
+    .meta { display:flex; justify-content: space-between; gap:8px; font-size:.95rem; opacity:.9; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-weight:700; font-size:.85rem; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); }
+
+    @keyframes fadeIn { from {opacity: 0; transform: translateY(20px);} to {opacity: 1; transform: translateY(0);} }
+  </style>
+</head>
+<body>
+
+<!-- Pantalla 0: Selección de categoría -->
+<div class="container" id="category-screen">
+    <header class="main-header">
+    <!-- Logo a la izquierda -->
+    <a href="index.html" style="cursor: pointer;"><img src="img/Misael Pastrana PNG.png" alt="Logo Institución"></a>
+
+    <!-- Nombre de la institución en el centro -->
+    <div class="header-center">
+      <h1>INSTITUCIÓN EDUCATIVA MISAEL PASTRANA BORRERO</h1>
+      <p>FERIA DE LA CIENCIA 2025</p>
+    </div>
+
+    <!-- Imagen de átomo a la derecha -->
+    <img src="img/pngwing.com (5).png" alt="Átomo">
+  </header>
+  <h2>🎉 Concurso de Tabla Periódica</h2>
+  <p>Elige tu categoría para comenzar. Cada partida genera preguntas nuevas.</p>
+  <div class="row cols-3" style="margin-top:14px">
+    <button onclick="selectCategory('A')">Categoría A (6°–7°)<br><span class="pill">Elementos 1–20 <br><small>30 preguntas</small></span></button>
+    <button onclick="selectCategory('B')">Categoría B (8°–9°)<br><span class="pill">Elementos 6–36 <br><small>30 preguntas</small></span></button>
+    <button onclick="selectCategory('C')">Categoría C (10°–11°)<br><span class="pill">Estados de oxidación <br><small>10 preguntas</small></span></button>
+  </div>
+</div>
+
+<!-- Pantalla 1: Juego -->
+<div class="container hidden" id="game-screen">
+  <div class="meta">
+    <div id="round-title" class="pill">Pregunta 1/30</div>
+    <div class="pill" id="category-pill">Categoría A</div>
+  </div>
+  <div class="question" id="question-text"></div>
+  <div id="answer-container" class="answer hidden"></div>
+  <div style="margin-top:14px">
+    <button onclick="showAnswer()">Mostrar respuesta</button>
+    <button class="ghost" onclick="nextQuestion()">Siguiente</button>
+  </div>
+</div>
+
+<!-- Pantalla 2: Resultado -->
+<div class="container hidden" id="result-screen">
+  <h1>🏆 Resultados Finales 🏆</h1>
+  <p id="final-score" style="font-size:1.2rem;margin:10px 0"></p>
+  <div class="row cols-2" style="margin-top:10px">
+    <button onclick="restart()">Elegir otra categoría</button>
+    <button class="ghost" onclick="replaySame()">Repetir misma categoría</button>
+  </div>
+</div>
+
+<script>
+/* Datos base */
+const ELEMENTS = [
+  {Z:1, sym:'H', name:'Hidrógeno'}, {Z:2, sym:'He', name:'Helio'},
+  {Z:3, sym:'Li', name:'Litio'}, {Z:4, sym:'Be', name:'Berilio'},
+  {Z:5, sym:'B', name:'Boro'}, {Z:6, sym:'C', name:'Carbono'},
+  {Z:7, sym:'N', name:'Nitrógeno'}, {Z:8, sym:'O', name:'Oxígeno'},
+  {Z:9, sym:'F', name:'Flúor'}, {Z:10, sym:'Ne', name:'Neón'},
+  {Z:11, sym:'Na', name:'Sodio'}, {Z:12, sym:'Mg', name:'Magnesio'},
+  {Z:13, sym:'Al', name:'Aluminio'}, {Z:14, sym:'Si', name:'Silicio'},
+  {Z:15, sym:'P', name:'Fósforo'}, {Z:16, sym:'S', name:'Azufre'},
+  {Z:17, sym:'Cl', name:'Cloro'}, {Z:18, sym:'Ar', name:'Argón'},
+  {Z:19, sym:'K', name:'Potasio'}, {Z:20, sym:'Ca', name:'Calcio'},
+  {Z:21, sym:'Sc', name:'Escandio'}, {Z:22, sym:'Ti', name:'Titanio'},
+  {Z:23, sym:'V', name:'Vanadio'}, {Z:24, sym:'Cr', name:'Cromo'},
+  {Z:25, sym:'Mn', name:'Manganeso'}, {Z:26, sym:'Fe', name:'Hierro'},
+  {Z:27, sym:'Co', name:'Cobalto'}, {Z:28, sym:'Ni', name:'Níquel'},
+  {Z:29, sym:'Cu', name:'Cobre'}, {Z:30, sym:'Zn', name:'Zinc'},
+  {Z:31, sym:'Ga', name:'Galio'}, {Z:32, sym:'Ge', name:'Germanio'},
+  {Z:33, sym:'As', name:'Arsénico'}, {Z:34, sym:'Se', name:'Selenio'},
+  {Z:35, sym:'Br', name:'Bromo'}, {Z:36, sym:'Kr', name:'Kriptón'}
+];
+
+const OX_POOL = [
+  {f:'NiO', e:'Ni', ox:'+2'}, {f:'Fe2O3', e:'Fe', ox:'+3'},
+  {f:'CuCl2', e:'Cu', ox:'+2'}, {f:'MnO2', e:'Mn', ox:'+4'},
+  {f:'PbO', e:'Pb', ox:'+2'}, {f:'SnCl4', e:'Sn', ox:'+4'},
+  {f:'Cr2O3', e:'Cr', ox:'+3'}, {f:'Ag2O', e:'Ag', ox:'+1'},
+  {f:'HgCl2', e:'Hg', ox:'+2'}, {f:'V2O5', e:'V', ox:'+5'}
+];
+
+/* Utilidades */
+const randInt = (min, max) => Math.floor(Math.random()*(max-min+1))+min;
+const shuffle = (arr) => arr.sort(()=>Math.random()-0.5);
+
+/* Generadores */
+function genQuestionFromElement(elList, type){
+  const correct = elList[randInt(0, elList.length-1)];
+  if(type==='symFromName') return {q:`¿Cuál es el símbolo de ${correct.name}?`, a:correct.sym};
+  if(type==='nameFromSym') return {q:`¿Cómo se llama el elemento con símbolo ${correct.sym}?`, a:correct.name};
+  if(type==='ZFromName')   return {q:`¿Cuál es el número atómico de ${correct.name}?`, a:String(correct.Z)};
+  if(type==='nameFromZ')   return {q:`¿Qué elemento tiene el número atómico ${correct.Z}?`, a:correct.name};
+}
+
+function generateCategoryAB(cat){
+  const pool = (cat==='A') ? ELEMENTS.filter(e=>e.Z<=20) : ELEMENTS.filter(e=>e.Z>=6 && e.Z<=36);
+  const types = ['symFromName','nameFromSym','ZFromName','nameFromZ'];
+  const qs = [];
+  while(qs.length<30){ qs.push(genQuestionFromElement(pool, types[randInt(0,types.length-1)])); }
+  return qs;
+}
+
+function generateCategoryC(){
+  return shuffle(OX_POOL).slice(0,30).map(e=>({
+    q:`En ${e.f}, ¿con qué estado de oxidación trabaja el ${symbolToName(e.e)} (${e.e})?`,
+    a:e.ox
+  }));
+}
+
+function symbolToName(sym){
+  const e = ELEMENTS.find(x=>x.sym===sym);
+  return e ? e.name : sym;
+}
+
+/* Flujo */
+let CURRENT_CAT='A', questions=[], currentIndex=0;
+
+const categoryScreen=document.getElementById('category-screen');
+const gameScreen=document.getElementById('game-screen');
+const resultScreen=document.getElementById('result-screen');
+const roundTitle=document.getElementById('round-title');
+const categoryPill=document.getElementById('category-pill');
+const questionText=document.getElementById('question-text');
+const answerContainer=document.getElementById('answer-container');
+const finalScore=document.getElementById('final-score');
+
+function selectCategory(cat){ CURRENT_CAT=cat; startGame(); }
+
+function startGame(){
+  if(CURRENT_CAT==='A'||CURRENT_CAT==='B'){ questions=generateCategoryAB(CURRENT_CAT); }
+  else{ questions=generateCategoryC(); }
+  currentIndex=0;
+  categoryScreen.classList.add('hidden');
+  resultScreen.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+  categoryPill.textContent=`Categoría ${CURRENT_CAT}`;
+  loadQuestion();
+}
+
+function loadQuestion(){
+  if(currentIndex>=questions.length) return endGame();
+  const q=questions[currentIndex];
+  roundTitle.textContent=`Pregunta ${currentIndex+1}/${questions.length}`;
+  questionText.textContent=q.q;
+  answerContainer.textContent=`Respuesta: ${q.a}`;
+  answerContainer.classList.add('hidden');
+}
+
+function showAnswer(){
+  answerContainer.classList.remove('hidden');
+}
+
+function nextQuestion(){
+  currentIndex++;
+  loadQuestion();
+}
+
+function endGame(){
+  gameScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+  finalScore.textContent=`Has completado las ${questions.length} preguntas 🎉`;
+}
+
+function restart(){ resultScreen.classList.add('hidden'); categoryScreen.classList.remove('hidden'); }
+function replaySame(){ startGame(); }
+</script>
+</body>
+</html>
