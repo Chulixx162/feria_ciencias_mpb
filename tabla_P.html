@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Tabla Periódica + Simulador</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+        :root {
+            --bg-1: #0f2027;
+            --bg-2: #203a43;
+            --accent: #00e6ff;
+            --panel: rgba(255, 255, 255, 0.06);
+            --glass: rgba(255, 255, 255, 0.03);
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --radius: 10px;
+            --text: #e6f7fb;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* header {
+            padding: 28px 16px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        } */
+
+        h1 {
+            margin: 0;
+            color: var(--accent);
+            text-shadow: 0 0 10px rgba(0, 230, 255, 0.35);
+            font-weight: 600;
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 18px auto 60px;
+            padding: 18px;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 20px;
+        }
+
+        /* Tabla periódica panel */
+        .periodic-panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            padding: 14px;
+            border-radius: var(--radius);
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* Grid: 18 columnas (grilla periódica estándar) */
+        .ptable {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 6px;
+            align-items: start;
+        }
+
+        /* cada elemento */
+        .elem {
+            background: var(--glass);
+            border-radius: 6px;
+            padding: 8px 6px;
+            min-height: 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform .12s ease, box-shadow .12s ease;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .elem:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 230, 255, 0.06);
+        }
+
+        .elem .num {
+            font-size: 12px;
+            color: #bfeff7;
+            opacity: 0.9;
+            text-align: left;
+        }
+
+        .elem .sym {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .elem .name {
+            font-size: 10px;
+            color: #cfeff5;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        /* bloques especiales para visual */
+        .noble {
+            background: linear-gradient(135deg, rgba(0, 230, 255, 0.04), rgba(255, 255, 255, 0.01));
+        }
+
+        .alkali {
+            background: linear-gradient(135deg, rgba(255, 160, 80, 0.03), rgba(255, 255, 255, 0.01));
+        }
+
+        .alkaline {
+            background: linear-gradient(135deg, rgba(255, 220, 80, 0.03), rgba(255, 255, 255, 0.01));
+        }
+
+        /* panel derecho: información + canvas */
+        .side {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .info-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: var(--card-shadow);
+        }
+
+        .info-title {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 18px;
+            margin: 0 0 8px 0;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        #infoElemento {
+            font-size: 14px;
+            margin: 8px 0 0 0;
+            color: #dffbff;
+        }
+
+        /* canvas card */
+        .canvas-card {
+            padding: 12px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        #atomCanvas {
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            background: radial-gradient(circle, #ffffff 0%, #e3f2fd 100%);
+            box-shadow: 0 0 20px rgba(0, 230, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #04202a;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn.alt {
+            background: linear-gradient(135deg, #ffd47a, #ff8a00);
+            color: #231300;
+        }
+
+        /* leyenda y espaciadores para la tabla periódica (celdas vacías) */
+        .empty {
+            background: transparent;
+            box-shadow: none;
+            cursor: default;
+            border: none;
+        }
+
+        /* responsive */
+        @media (max-width:1000px) {
+            .app {
+                grid-template-columns: 1fr;
+                padding: 12px;
+            }
+
+            #atomCanvas {
+                width: 300px;
+                height: 300px;
+            }
+        }
+
+        /* === HEADER PRINCIPAL === */
+        .main-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(90deg, #004aad, #00b4d8);
+            color: white !important;
+            padding: 15px 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-header img {
+            height: 10rem;
+        }
+
+        .header-center {
+            text-align: center;
+            flex: 1;
+        }
+
+        .header-center h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+
+        .header-center p {
+            margin: 5px 0 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER PRINCIPAL -->
+    <header class="main-header">
+        <!-- Logo a la izquierda -->
+        <img src="img/pngwing.com (5).png" alt="Átomo">
+
+        <!-- Nombre de la institución en el centro -->
+        <div class="header-center">
+            <h1>INSTITUCIÓN EDUCATIVA MISAEL PASTRANA BORRERO</h1>
+            <p>FERIA DE LA CIENCIA 2025</p>
+        </div>
+
+        <!-- Imagen de átomo a la derecha -->
+        <a href="index.html" style="cursor: pointer;"><img src="img/Misael Pastrana PNG.png" alt="Logo Institución"></a>
+    </header>
+
+    <main class="app">
+        <!-- PANEL LEFT: TABLE -->
+        <section class="periodic-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="font-weight:700;color:#dffbff">Haz clic en un elemento</div>
+                <div style="font-size:13px;color:#9fdff0">118 elementos</div>
+            </div>
+
+            <!-- Grid periódico: 18 columnas -->
+            <div id="ptable" class="ptable"></div>
+        </section>
+
+        <!-- PANEL RIGHT: INFO + CANVAS -->
+        <aside class="side">
+            <div class="info-card">
+                <div class="info-title">Información del elemento</div>
+                <div id="panelInfo">
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <div id="infoSym" style="font-size:38px;font-weight:800;color:var(--accent)">?</div>
+                        <div>
+                            <div id="infoName" style="font-size:16px;font-weight:700">Selecciona un elemento</div>
+                            <div id="infoNum" style="color:#cfeff5;font-size:13px">Número atómico: -</div>
+                        </div>
+                    </div>
+                    <p id="infoElemento">Estados de oxidación: -</p>
+                    <div style="margin-top:10px" class="info-row">
+                        <div class="pill" id="infoType">—</div>
+                        <div class="pill" id="infoGroup">Grupo: —</div>
+                        <div class="pill" id="infoPeriod">Periodo: —</div>
+                    </div>
+                </div>
+                <div style="margin-top:12px;display:flex;gap:8px;">
+                    <button class="btn" id="useOxBtn">Usar estado de oxidación (aleatorio)</button>
+                    <button class="btn alt" id="resetBtn">Limpiar selección</button>
+                </div>
+            </div>
+
+            <div class="canvas-card">
+                <div style="font-weight:700;color:var(--accent)">Visualizador atómico</div>
+                <canvas id="atomCanvas" width="600" height="600"></canvas>
+                <div class="controls">
+                    <button class="btn" id="randomElementBtn">🔬 Escoger elemento al azar</button>
+                </div>
+            </div>
+        </aside>
+    </main>
+    <!-- footer.html -->
+    <footer
+        style="background-color:#222; color:white; text-align:center; padding:15px; margin-top:30px; font-family: Arial, sans-serif;">
+        <p>
+            Institución Educativa Misael Pastrana Borrero - Feria de las Ciencias
+            <span id="year"></span>
+        </p>
+        <p>&copy; Julio Andrés Casanova Ramírez y Daniel David Rojas Medina (1102-2025)</p>
+    </footer>
+
+    <script>
+        // Inserta el año actual automáticamente
+        document.getElementById("year").textContent = new Date().getFullYear();
+    </script>
+
+
+    <script>
+        // === DATOS: lista completa de 118 elementos con estados de oxidación ===
+        const elementos = [
+            { simbolo: "H", nombre: "Hidrógeno", numero: 1, grupo: 1, periodo: 1, oxidacion: [+1, -1] },
+            { simbolo: "He", nombre: "Helio", numero: 2, grupo: 18, periodo: 1, oxidacion: [0] },
+            { simbolo: "Li", nombre: "Litio", numero: 3, grupo: 1, periodo: 2, oxidacion: [+1] },
+            { simbolo: "Be", nombre: "Berilio", numero: 4, grupo: 2, periodo: 2, oxidacion: [+2] },
+            { simbolo: "B", nombre: "Boro", numero: 5, grupo: 13, periodo: 2, oxidacion: [+3] },
+            { simbolo: "C", nombre: "Carbono", numero: 6, grupo: 14, periodo: 2, oxidacion: [-4, +2, +4] },
+            { simbolo: "N", nombre: "Nitrógeno", numero: 7, grupo: 15, periodo: 2, oxidacion: [-3, +3, +5] },
+            { simbolo: "O", nombre: "Oxígeno", numero: 8, grupo: 16, periodo: 2, oxidacion: [-2] },
+            { simbolo: "F", nombre: "Flúor", numero: 9, grupo: 17, periodo: 2, oxidacion: [-1] },
+            { simbolo: "Ne", nombre: "Neón", numero: 10, grupo: 18, periodo: 2, oxidacion: [0] },
+            { simbolo: "Na", nombre: "Sodio", numero: 11, grupo: 1, periodo: 3, oxidacion: [+1] },
+            { simbolo: "Mg", nombre: "Magnesio", numero: 12, grupo: 2, periodo: 3, oxidacion: [+2] },
+            { simbolo: "Al", nombre: "Aluminio", numero: 13, grupo: 13, periodo: 3, oxidacion: [+3] },
+            { simbolo: "Si", nombre: "Silicio", numero: 14, grupo: 14, periodo: 3, oxidacion: [-4, +4] },
+            { simbolo: "P", nombre: "Fósforo", numero: 15, grupo: 15, periodo: 3, oxidacion: [-3, +3, +5] },
+            { simbolo: "S", nombre: "Azufre", numero: 16, grupo: 16, periodo: 3, oxidacion: [-2, +4, +6] },
+            { simbolo: "Cl", nombre: "Cloro", numero: 17, grupo: 17, periodo: 3, oxidacion: [-1, +1, +3, +5, +7] },
+            { simbolo: "Ar", nombre: "Argón", numero: 18, grupo: 18, periodo: 3, oxidacion: [0] },
+            { simbolo: "K", nombre: "Potasio", numero: 19, grupo: 1, periodo: 4, oxidacion: [+1] },
+            { simbolo: "Ca", nombre: "Calcio", numero: 20, grupo: 2, periodo: 4, oxidacion: [+2] },
+            { simbolo: "Sc", nombre: "Escandio", numero: 21, grupo: 3, periodo: 4, oxidacion: [+3] },
+            { simbolo: "Ti", nombre: "Titanio", numero: 22, grupo: 4, periodo: 4, oxidacion: [+2, +3, +4] },
+            { simbolo: "V", nombre: "Vanadio", numero: 23, grupo: 5, periodo: 4, oxidacion: [+2, +3, +4, +5] },
+            { simbolo: "Cr", nombre: "Cromo", numero: 24, grupo: 6, periodo: 4, oxidacion: [+2, +3, +6] },
+            { simbolo: "Mn", nombre: "Manganeso", numero: 25, grupo: 7, periodo: 4, oxidacion: [+2, +4, +7] },
+            { simbolo: "Fe", nombre: "Hierro", numero: 26, grupo: 8, periodo: 4, oxidacion: [+2, +3] },
+            { simbolo: "Co", nombre: "Cobalto", numero: 27, grupo: 9, periodo: 4, oxidacion: [+2, +3] },
+            { simbolo: "Ni", nombre: "Níquel", numero: 28, grupo: 10, periodo: 4, oxidacion: [+2, +3] },
+            { simbolo: "Cu", nombre: "Cobre", numero: 29, grupo: 11, periodo: 4, oxidacion: [+1, +2] },
+            { simbolo: "Zn", nombre: "Zinc", numero: 30, grupo: 12, periodo: 4, oxidacion: [+2] },
+            { simbolo: "Ga", nombre: "Galio", numero: 31, grupo: 13, periodo: 4, oxidacion: [+3] },
+            { simbolo: "Ge", nombre: "Germanio", numero: 32, grupo: 14, periodo: 4, oxidacion: [+2, +4] },
+            { simbolo: "As", nombre: "Arsénico", numero: 33, grupo: 15, periodo: 4, oxidacion: [-3, +3, +5] },
+            { simbolo: "Se", nombre: "Selenio", numero: 34, grupo: 16, periodo: 4, oxidacion: [-2, +4, +6] },
+            { simbolo: "Br", nombre: "Bromo", numero: 35, grupo: 17, periodo: 4, oxidacion: [-1, +1, +3, +5] },
+            { simbolo: "Kr", nombre: "Kriptón", numero: 36, grupo: 18, periodo: 4, oxidacion: [0] },
+            { simbolo: "Rb", nombre: "Rubidio", numero: 37, grupo: 1, periodo: 5, oxidacion: [+1] },
+            { simbolo: "Sr", nombre: "Estroncio", numero: 38, grupo: 2, periodo: 5, oxidacion: [+2] },
+            { simbolo: "Y", nombre: "Itrio", numero: 39, grupo: 3, periodo: 5, oxidacion: [+3] },
+            { simbolo: "Zr", nombre: "Circonio", numero: 40, grupo: 4, periodo: 5, oxidacion: [+4] },
+            { simbolo: "Nb", nombre: "Niobio", numero: 41, grupo: 5, periodo: 5, oxidacion: [+5] },
+            { simbolo: "Mo", nombre: "Molibdeno", numero: 42, grupo: 6, periodo: 5, oxidacion: [+6] },
+            { simbolo: "Tc", nombre: "Tecnecio", numero: 43, grupo: 7, periodo: 5, oxidacion: [+7] },
+            { simbolo: "Ru", nombre: "Rutenio", numero: 44, grupo: 8, periodo: 5, oxidacion: [+3, +4] },
+            { simbolo: "Rh", nombre: "Rodio", numero: 45, grupo: 9, periodo: 5, oxidacion: [+3] },
+            { simbolo: "Pd", nombre: "Paladio", numero: 46, grupo: 10, periodo: 5, oxidacion: [+2, +4] },
+            { simbolo: "Ag", nombre: "Plata", numero: 47, grupo: 11, periodo: 5, oxidacion: [+1] },
+            { simbolo: "Cd", nombre: "Cadmio", numero: 48, grupo: 12, periodo: 5, oxidacion: [+2] },
+            { simbolo: "In", nombre: "Indio", numero: 49, grupo: 13, periodo: 5, oxidacion: [+3] },
+            { simbolo: "Sn", nombre: "Estaño", numero: 50, grupo: 14, periodo: 5, oxidacion: [+2, +4] },
+            { simbolo: "Sb", nombre: "Antimonio", numero: 51, grupo: 15, periodo: 5, oxidacion: [-3, +3, +5] },
+            { simbolo: "Te", nombre: "Telurio", numero: 52, grupo: 16, periodo: 5, oxidacion: [-2, +4, +6] },
+            { simbolo: "I", nombre: "Yodo", numero: 53, grupo: 17, periodo: 5, oxidacion: [-1, +1, +5, +7] },
+            { simbolo: "Xe", nombre: "Xenón", numero: 54, grupo: 18, periodo: 5, oxidacion: [0, +2, +4, +6, +8] },
+            { simbolo: "Cs", nombre: "Cesio", numero: 55, grupo: 1, periodo: 6, oxidacion: [+1] },
+            { simbolo: "Ba", nombre: "Bario", numero: 56, grupo: 2, periodo: 6, oxidacion: [+2] },
+            { simbolo: "La", nombre: "Lantano", numero: 57, grupo: 3, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Ce", nombre: "Cerio", numero: 58, grupo: null, periodo: 6, oxidacion: [+3, +4] },
+            { simbolo: "Pr", nombre: "Praseodimio", numero: 59, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Nd", nombre: "Neodimio", numero: 60, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Pm", nombre: "Prometio", numero: 61, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Sm", nombre: "Samario", numero: 62, grupo: null, periodo: 6, oxidacion: [+2, +3] },
+            { simbolo: "Eu", nombre: "Europio", numero: 63, grupo: null, periodo: 6, oxidacion: [+2, +3] },
+            { simbolo: "Gd", nombre: "Gadolinio", numero: 64, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Tb", nombre: "Terbio", numero: 65, grupo: null, periodo: 6, oxidacion: [+3, +4] },
+            { simbolo: "Dy", nombre: "Disprosio", numero: 66, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Ho", nombre: "Holmio", numero: 67, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Er", nombre: "Erbio", numero: 68, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Tm", nombre: "Tulio", numero: 69, grupo: null, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Yb", nombre: "Iterbio", numero: 70, grupo: null, periodo: 6, oxidacion: [+2, +3] },
+            { simbolo: "Lu", nombre: "Lutecio", numero: 71, grupo: 3, periodo: 6, oxidacion: [+3] },
+            { simbolo: "Hf", nombre: "Hafnio", numero: 72, grupo: 4, periodo: 6, oxidacion: [+4] },
+            { simbolo: "Ta", nombre: "Tantalio", numero: 73, grupo: 5, periodo: 6, oxidacion: [+5] },
+            { simbolo: "W", nombre: "Wolframio", numero: 74, grupo: 6, periodo: 6, oxidacion: [+6] },
+            { simbolo: "Re", nombre: "Renio", numero: 75, grupo: 7, periodo: 6, oxidacion: [+4, +6, +7] },
+            { simbolo: "Os", nombre: "Osmio", numero: 76, grupo: 8, periodo: 6, oxidacion: [+4, +6, +8] },
+            { simbolo: "Ir", nombre: "Iridio", numero: 77, grupo: 9, periodo: 6, oxidacion: [+3, +4] },
+            { simbolo: "Pt", nombre: "Platino", numero: 78, grupo: 10, periodo: 6, oxidacion: [+2, +4] },
+            { simbolo: "Au", nombre: "Oro", numero: 79, grupo: 11, periodo: 6, oxidacion: [+1, +3] },
+            { simbolo: "Hg", nombre: "Mercurio", numero: 80, grupo: 12, periodo: 6, oxidacion: [+1, +2] },
+            { simbolo: "Tl", nombre: "Talio", numero: 81, grupo: 13, periodo: 6, oxidacion: [+1, +3] },
+            { simbolo: "Pb", nombre: "Plomo", numero: 82, grupo: 14, periodo: 6, oxidacion: [+2, +4] },
+            { simbolo: "Bi", nombre: "Bismuto", numero: 83, grupo: 15, periodo: 6, oxidacion: [+3, +5] },
+            { simbolo: "Po", nombre: "Polonio", numero: 84, grupo: 16, periodo: 6, oxidacion: [+2, +4] },
+            { simbolo: "At", nombre: "Astato", numero: 85, grupo: 17, periodo: 6, oxidacion: [-1, +1, +5] },
+            { simbolo: "Rn", nombre: "Radón", numero: 86, grupo: 18, periodo: 6, oxidacion: [0, +2] },
+            { simbolo: "Fr", nombre: "Francio", numero: 87, grupo: 1, periodo: 7, oxidacion: [+1] },
+            { simbolo: "Ra", nombre: "Radio", numero: 88, grupo: 2, periodo: 7, oxidacion: [+2] },
+            { simbolo: "Ac", nombre: "Actinio", numero: 89, grupo: 3, periodo: 7, oxidacion: [+3] },
+            { simbolo: "Th", nombre: "Torio", numero: 90, grupo: null, periodo: 7, oxidacion: [+4] },
+            { simbolo: "Pa", nombre: "Protactinio", numero: 91, grupo: null, periodo: 7, oxidacion: [+5] },
+            { simbolo: "U", nombre: "Uranio", numero: 92, grupo: null, periodo: 7, oxidacion: [+4, +6] },
+            { simbolo: "Np", nombre: "Neptunio", numero: 93, grupo: null, periodo: 7, oxidacion: [+3, +4, +5, +6, +7] },
+            { simbolo: "Pu", nombre: "Plutonio", numero: 94, grupo: null, periodo: 7, oxidacion: [+3, +4, +5, +6] },
+            { simbolo: "Am", nombre: "Americio", numero: 95, grupo: null, periodo: 7, oxidacion: [+3, +4, +5, +6] },
+            { simbolo: "Cm", nombre: "Curio", numero: 96, grupo: null, periodo: 7, oxidacion: [+3] },
+            { simbolo: "Bk", nombre: "Berkelio", numero: 97, grupo: null, periodo: 7, oxidacion: [+3, +4] },
+            { simbolo: "Cf", nombre: "Californio", numero: 98, grupo: null, periodo: 7, oxidacion: [+3] },
+            { simbolo: "Es", nombre: "Einsteinio", numero: 99, grupo: null, periodo: 7, oxidacion: [+3] },
+            { simbolo: "Fm", nombre: "Fermio", numero: 100, grupo: null, periodo: 7, oxidacion: [+3] },
+            { simbolo: "Md", nombre: "Mendelevio", numero: 101, grupo: null, periodo: 7, oxidacion: [+2, +3] },
+            { simbolo: "No", nombre: "Nobelio", numero: 102, grupo: null, periodo: 7, oxidacion: [+2, +3] },
+            { simbolo: "Lr", nombre: "Lawrencio", numero: 103, grupo: 3, periodo: 7, oxidacion: [+3] },
+            { simbolo: "Rf", nombre: "Rutherfordio", numero: 104, grupo: 4, periodo: 7, oxidacion: [+4] },
+            { simbolo: "Db", nombre: "Dubnio", numero: 105, grupo: 5, periodo: 7, oxidacion: [+5] },
+            { simbolo: "Sg", nombre: "Seaborgio", numero: 106, grupo: 6, periodo: 7, oxidacion: [+6] },
+            { simbolo: "Bh", nombre: "Bohrio", numero: 107, grupo: 7, periodo: 7, oxidacion: [+7] },
+            { simbolo: "Hs", nombre: "Hassio", numero: 108, grupo: 8, periodo: 7, oxidacion: [+8] },
+            { simbolo: "Mt", nombre: "Meitnerio", numero: 109, grupo: 9, periodo: 7, oxidacion: [+1, +3] },
+            { simbolo: "Ds", nombre: "Darmstadtio", numero: 110, grupo: 10, periodo: 7, oxidacion: [+2, +4] },
+            { simbolo: "Rg", nombre: "Roentgenio", numero: 111, grupo: 11, periodo: 7, oxidacion: [+1] },
+            { simbolo: "Cn", nombre: "Copernicio", numero: 112, grupo: 12, periodo: 7, oxidacion: [+2] },
+            { simbolo: "Nh", nombre: "Nihonio", numero: 113, grupo: 13, periodo: 7, oxidacion: [+1, +3] },
+            { simbolo: "Fl", nombre: "Flerovio", numero: 114, grupo: 14, periodo: 7, oxidacion: [+2, +4] },
+            { simbolo: "Mc", nombre: "Moscovio", numero: 115, grupo: 15, periodo: 7, oxidacion: [+1, +3] },
+            { simbolo: "Lv", nombre: "Livermorio", numero: 116, grupo: 16, periodo: 7, oxidacion: [+2, +4] },
+            { simbolo: "Ts", nombre: "Tenesino", numero: 117, grupo: 17, periodo: 7, oxidacion: [-1, +1, +3, +5] },
+            { simbolo: "Og", nombre: "Oganesón", numero: 118, grupo: 18, periodo: 7, oxidacion: [0] }
+        ];
+
+        // === Construir la tabla periódica en el DOM ===
+        const ptable = document.getElementById('ptable');
+
+        // Para posicionar correctamente los elementos (configuración de celdas),
+        // vamos a usar un mapa que indica la columna inicial para cada número atómico
+        // y el periodo. Esto simplifica el acomodo (hay varias formas; aquí usamos un mapa estático).
+        // NOTA: en lugar de reconstruir la compleja lógica de posición, usaré una plantilla simplificada:
+        // crearé una "grilla" de 18x10 y colocaremos elementos en la posición correcta según una guía.
+        // Para simplificar, generamos 18*10 celdas y llenamos con elementos en índices apropiados.
+
+        const rows = 10; // suficiente para contener filas + series lantan/actin
+        const cols = 18;
+
+        // crear matriz vacía
+        const grid = new Array(rows * cols).fill(null);
+
+        // posición manual por número atómico -> índice fila*cols + col (0-based col)
+        // La siguiente tabla define la posición column (0..17) and row (0..9) approximated for standard layout.
+        // Para no extender demasiado el código, usaré una tabla de posiciones ya calculada:
+        const positions = {
+            // 1ª fila
+            1: [0, 0], 2: [0, 17],
+
+            // 2ª fila
+            3: [1, 0], 4: [1, 1], 5: [1, 12], 6: [1, 13], 7: [1, 14], 8: [1, 15], 9: [1, 16], 10: [1, 17],
+
+            // 3ª fila
+            11: [2, 0], 12: [2, 1], 13: [2, 12], 14: [2, 13], 15: [2, 14], 16: [2, 15], 17: [2, 16], 18: [2, 17],
+
+            // 4ª fila
+            19: [3, 0], 20: [3, 1], 21: [3, 2], 22: [3, 3], 23: [3, 4], 24: [3, 5], 25: [3, 6], 26: [3, 7],
+            27: [3, 8], 28: [3, 9], 29: [3, 10], 30: [3, 11], 31: [3, 12], 32: [3, 13], 33: [3, 14],
+            34: [3, 15], 35: [3, 16], 36: [3, 17],
+
+            // 5ª fila
+            37: [4, 0], 38: [4, 1], 39: [4, 2], 40: [4, 3], 41: [4, 4], 42: [4, 5], 43: [4, 6], 44: [4, 7],
+            45: [4, 8], 46: [4, 9], 47: [4, 10], 48: [4, 11], 49: [4, 12], 50: [4, 13], 51: [4, 14],
+            52: [4, 15], 53: [4, 16], 54: [4, 17],
+
+            // 6ª fila
+            55: [5, 0], 56: [5, 1], 57: [5, 2], 72: [5, 3], 73: [5, 4], 74: [5, 5], 75: [5, 6], 76: [5, 7],
+            77: [5, 8], 78: [5, 9], 79: [5, 10], 80: [5, 11], 81: [5, 12], 82: [5, 13], 83: [5, 14],
+            84: [5, 15], 85: [5, 16], 86: [5, 17],
+
+            // 7ª fila
+            87: [6, 0], 88: [6, 1], 89: [6, 2], 104: [6, 3], 105: [6, 4], 106: [6, 5], 107: [6, 6], 108: [6, 7],
+            109: [6, 8], 110: [6, 9], 111: [6, 10], 112: [6, 11], 113: [6, 12], 114: [6, 13], 115: [6, 14],
+            116: [6, 15], 117: [6, 16], 118: [6, 17],
+
+            // Lantánidos (se dibujan aparte, fila 8 por ejemplo)
+            58: [7, 3], 59: [7, 4], 60: [7, 5], 61: [7, 6], 62: [7, 7], 63: [7, 8], 64: [7, 9], 65: [7, 10],
+            66: [7, 11], 67: [7, 12], 68: [7, 13], 69: [7, 14], 70: [7, 15], 71: [7, 16],
+
+            // Actínidos (fila 9)
+            90: [8, 3], 91: [8, 4], 92: [8, 5], 93: [8, 6], 94: [8, 7], 95: [8, 8], 96: [8, 9], 97: [8, 10],
+            98: [8, 11], 99: [8, 12], 100: [8, 13], 101: [8, 14], 102: [8, 15], 103: [8, 16]
+        };
+
+
+
+        // fallback simple placement: if position missing, append in next available slot
+        function placeElements() {
+            // create empty array of cells
+            const cells = new Array(rows * cols).fill(null);
+
+            // place each element at specified position if exists
+            elementos.forEach(el => {
+                const pos = positions[el.numero];
+                if (pos) {
+                    const r = pos[0], c = pos[1];
+                    const idx = r * cols + c;
+                    cells[idx] = el;
+                } else {
+                    // find first empty
+                    const idx = cells.findIndex(x => x === null);
+                    if (idx >= 0) cells[idx] = el;
+                }
+            });
+
+            return cells;
+        }
+
+        const cells = placeElements();
+
+        // Crear DOM celdas de 18*rows
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                const data = cells[idx];
+                const div = document.createElement('div');
+                if (!data) {
+                    div.className = 'empty';
+                    div.innerHTML = '';
+                } else {
+                    div.className = 'elem';
+                    // small heuristic: marcar nobles y alcalinos (solo visual)
+                    if ([2, 10, 18, 36, 54, 86, 118].includes(data.numero)) div.classList.add('noble');
+                    if ([3, 11, 19, 37, 55, 87].includes(data.numero)) div.classList.add('alkali');
+                    if ([4, 12, 20, 38, 56, 88].includes(data.numero)) div.classList.add('alkaline');
+
+                    div.innerHTML = `<div class="num">${data.numero}</div>
+                           <div class="sym">${data.simbolo}</div>
+                           <div class="name">${data.nombre}</div>`;
+
+                    // store data attributes for later retrieval
+                    div.dataset.numero = data.numero;
+                    div.dataset.simbolo = data.simbolo;
+                    div.dataset.nombre = data.nombre;
+                    div.dataset.oxidacion = JSON.stringify(data.oxidacion);
+                }
+
+                // attach click
+                div.addEventListener('click', () => {
+                    if (!data) return;
+                    selectElement(data);
+                });
+
+                ptable.appendChild(div);
+            }
+        }
+
+        // === PANEL INFO & CANVAS (usa tu lógica dibujado) ===
+        const canvas = document.getElementById('atomCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // función original dibujarAtomo (no tocar su lógica)
+        function dibujarAtomo(electrones, estado) {
+            // Mantengo exactamente la lógica definida antes (sólo adaptada para este archivo).
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Dibujar núcleo
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 20, 0, 2 * Math.PI);
+            ctx.fillStyle = "orange";
+            ctx.fill();
+            ctx.closePath();
+
+            ctx.fillStyle = "black";
+            ctx.fillText("", centerX - 20, centerY + 5);
+
+            // Distribuir electrones en capas (regla 2n^2)
+            let capa = 1;
+            let resto = electrones;
+            const capas = [];
+
+            while (resto > 0) {
+                let maxElectrones = 2 * capa * capa;
+                let enCapa = Math.min(resto, maxElectrones);
+                capas.push(enCapa);
+                resto -= enCapa;
+                capa++;
+            }
+
+            // Dibujar órbitas y electrones
+            capas.forEach((numElectrones, i) => {
+                let radio = 60 + i * 40;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radio, 0, 2 * Math.PI);
+                ctx.strokeStyle = "#00e6ff";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.closePath();
+
+                for (let e = 0; e < numElectrones; e++) {
+                    let angulo = (2 * Math.PI / numElectrones) * e;
+                    let x = centerX + radio * Math.cos(angulo);
+                    let y = centerY + radio * Math.sin(angulo);
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                    ctx.fillStyle = "#0072ff";
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = "#00e6ff";
+                    ctx.fill();
+                    ctx.closePath();
+                }
+            });
+        }
+
+        // selección actual
+        let seleccionado = null;
+        function selectElement(el) {
+            seleccionado = el;
+            document.getElementById('infoSym').innerText = el.simbolo;
+            document.getElementById('infoName').innerText = el.nombre;
+            document.getElementById('infoNum').innerText = 'Número atómico: ' + el.numero;
+            document.getElementById('infoElemento').innerText = 'Estados de oxidación: ' + el.oxidacion.join(', ');
+            document.getElementById('infoType').innerText = 'Símbolo: ' + el.simbolo;
+            document.getElementById('infoGroup').innerText = 'Grupo: ' + el.grupo;
+            document.getElementById('infoPeriod').innerText = 'Período: ' + el.periodo;
+
+            // Para el dibujo usamos el primer estado disponible (manteniendo tu lógica)
+            const estado = el.oxidacion[0] ?? 0;
+            // calcular electrones ajustados según estado (igual que tenías)
+            let electrones = el.numero - estado;
+            if (estado < 0) electrones = el.numero + Math.abs(estado);
+            dibujarAtomo(electrones, estado);
+        }
+
+        // usar estado aleatorio del elemento seleccionado
+        document.getElementById('useOxBtn').addEventListener('click', () => {
+            if (!seleccionado) return alert('Selecciona primero un elemento.');
+            const oxs = seleccionado.oxidacion;
+            const elegido = oxs[Math.floor(Math.random() * oxs.length)];
+            let electrones = seleccionado.numero - elegido;
+            if (elegido < 0) electrones = seleccionado.numero + Math.abs(elegido);
+            // actualizar texto
+            document.getElementById('infoElemento').innerText = 'Estados de oxidación: ' + seleccionado.oxidacion.join(', ') + ' | Usando: ' + elegido;
+            dibujarAtomo(electrones, elegido);
+        });
+
+        // limpiar selección
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            seleccionado = null;
+            document.getElementById('infoSym').innerText = '?';
+            document.getElementById('infoName').innerText = 'Selecciona un elemento';
+            document.getElementById('infoNum').innerText = 'Número atómico: -';
+            document.getElementById('infoElemento').innerText = 'Estados de oxidación: -';
+            // limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        // botón random
+        document.getElementById('randomElementBtn').addEventListener('click', () => {
+            const el = elementos[Math.floor(Math.random() * elementos.length)];
+            selectElement(el);
+        });
+
+        // al cargar, dibujar nada (canvas vacío)
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    </script>
+</body>
+
+</html>

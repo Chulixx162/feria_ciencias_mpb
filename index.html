@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,14 +23,14 @@
       flex-direction: column;
     }
 
-   .main-header {
+    .main-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: linear-gradient(90deg, #3f589d,#142f6c);
+      background: linear-gradient(90deg, #3f589d, #142f6c);
       color: white;
       padding: 15px 30px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
     }
 
     .main-header img {
@@ -53,6 +54,7 @@
       font-weight: 500;
       letter-spacing: 1px;
     }
+
     main {
       flex: 1;
       display: flex;
@@ -107,6 +109,7 @@
     }
   </style>
 </head>
+
 <body>
   <header class="main-header">
     <!-- Logo a la izquierda -->
@@ -130,14 +133,28 @@
       <div class="links">
         <a href="id_compuestos.html">Identificar Óxidos, Hidruros, Hidróxidos y Ácidos</a>
         <a href="biologia/biologia_800.html">Biología Interactiva</a>
-        <a href="proyecto3.html">Proyecto 3</a>
+        <a href="tabla_P.html">Tabla periódica</a>
         <a href="concurso_tabla.html">Concurso de Tabla periódica</a>
       </div>
     </div>
   </main>
 
-  <footer>
-    &copy; 2025 Feria de la Ciencia - Institución Educativa MISAEL PASTRANA BORRERO. Todos los derechos reservados.
+  <!-- footer.html -->
+  <footer
+    style="background-color:#222; color:white; text-align:center; padding:15px; margin-top:30px; font-family: Arial, sans-serif;">
+    <p>
+      Institución Educativa Misael Pastrana Borrero - Feria de las Ciencias
+      <span id="year"></span>
+    </p>
+    <p>&copy; Julio Andrés Casanova Ramírez y Daniel David Rojas Medina (1102-2025)</p>
   </footer>
+
+  <script>
+    // Inserta el año actual automáticamente
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+
+
 </body>
+
 </html>

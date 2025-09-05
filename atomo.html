@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador Átomo - Estados de Oxidación</title>
+  <style>
+    /* Estilos generales */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      margin: 0;
+      padding: 0;
+      color: #f5f5f5;
+    }
+
+    h1 {
+      color: #00e6ff;
+      text-shadow: 0 0 8px rgba(0, 230, 255, 0.7);
+      margin-top: 30px;
+    }
+
+    /* Contenedor central */
+    .contenedor {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    /* Botón */
+    button {
+      margin: 20px;
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+      background: linear-gradient(135deg, #0072ff, #00c6ff);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Información del elemento */
+    #infoElemento {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: inset 0 0 8px rgba(0, 230, 255, 0.4);
+      display: inline-block;
+      color: #e0f7fa;
+    }
+
+    /* Canvas del átomo */
+    #atomCanvas {
+      border: 2px solid #00e6ff;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #e3f2fd 100%);
+      margin-top: 20px;
+      box-shadow: 0 0 20px rgba(0, 230, 255, 0.5), 0 0 40px rgba(0, 230, 255, 0.3);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="contenedor">
+    <h1>⚛️ Simulador de Átomos</h1>
+    <button onclick="generarElemento()">🔬 Escoger elemento al azar</button>
+    <p id="infoElemento"></p>
+    <div><canvas id="atomCanvas" width="600" height="600"></canvas></div>
+  </div>
+  <!-- footer.html -->
+  <footer
+    style="background-color:#222; color:white; text-align:center; padding:15px; margin-top:30px; font-family: Arial, sans-serif;">
+    <p>
+      Institución Educativa Misael Pastrana Borrero - Feria de las Ciencias
+      <span id="year"></span>
+    </p>
+    <p>&copy; Julio Andrés Casanova Ramírez y Daniel David Rojas Medina (1102-2025)</p>
+  </footer>
+
+  <script>
+    // Inserta el año actual automáticamente
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+
+
+  <script>
+    const elementos = [
+
+      { simbolo: "H", nombre: "Hidrógeno", numero: 1, oxidacion: [+1, -1] },
+      { simbolo: "He", nombre: "Helio", numero: 2, oxidacion: [0] },
+      { simbolo: "Li", nombre: "Litio", numero: 3, oxidacion: [+1] },
+      { simbolo: "Be", nombre: "Berilio", numero: 4, oxidacion: [+2] },
+      { simbolo: "B", nombre: "Boro", numero: 5, oxidacion: [+3] },
+      { simbolo: "C", nombre: "Carbono", numero: 6, oxidacion: [-4, +2, +4] },
+      { simbolo: "N", nombre: "Nitrógeno", numero: 7, oxidacion: [-3, +3, +5] },
+      { simbolo: "O", nombre: "Oxígeno", numero: 8, oxidacion: [-2] },
+      { simbolo: "F", nombre: "Flúor", numero: 9, oxidacion: [-1] },
+      { simbolo: "Ne", nombre: "Neón", numero: 10, oxidacion: [0] },
+      { simbolo: "Na", nombre: "Sodio", numero: 11, oxidacion: [+1] },
+      { simbolo: "Mg", nombre: "Magnesio", numero: 12, oxidacion: [+2] },
+      { simbolo: "Al", nombre: "Aluminio", numero: 13, oxidacion: [+3] },
+      { simbolo: "Si", nombre: "Silicio", numero: 14, oxidacion: [-4, +4] },
+      { simbolo: "P", nombre: "Fósforo", numero: 15, oxidacion: [-3, +3, +5] },
+      { simbolo: "S", nombre: "Azufre", numero: 16, oxidacion: [-2, +4, +6] },
+      { simbolo: "Cl", nombre: "Cloro", numero: 17, oxidacion: [-1, +1, +3, +5, +7] },
+      { simbolo: "Ar", nombre: "Argón", numero: 18, oxidacion: [0] },
+      { simbolo: "K", nombre: "Potasio", numero: 19, oxidacion: [+1] },
+      { simbolo: "Ca", nombre: "Calcio", numero: 20, oxidacion: [+2] },
+      { simbolo: "Sc", nombre: "Escandio", numero: 21, oxidacion: [+3] },
+      { simbolo: "Ti", nombre: "Titanio", numero: 22, oxidacion: [+2, +3, +4] },
+      { simbolo: "V", nombre: "Vanadio", numero: 23, oxidacion: [+2, +3, +4, +5] },
+      { simbolo: "Cr", nombre: "Cromo", numero: 24, oxidacion: [+2, +3, +6] },
+      { simbolo: "Mn", nombre: "Manganeso", numero: 25, oxidacion: [+2, +4, +7] },
+      { simbolo: "Fe", nombre: "Hierro", numero: 26, oxidacion: [+2, +3] },
+      { simbolo: "Co", nombre: "Cobalto", numero: 27, oxidacion: [+2, +3] },
+      { simbolo: "Ni", nombre: "Níquel", numero: 28, oxidacion: [+2, +3] },
+      { simbolo: "Cu", nombre: "Cobre", numero: 29, oxidacion: [+1, +2] },
+      { simbolo: "Zn", nombre: "Zinc", numero: 30, oxidacion: [+2] },
+      { simbolo: "Ga", nombre: "Galio", numero: 31, oxidacion: [+3] },
+      { simbolo: "Ge", nombre: "Germanio", numero: 32, oxidacion: [+2, +4] },
+      { simbolo: "As", nombre: "Arsénico", numero: 33, oxidacion: [-3, +3, +5] },
+      { simbolo: "Se", nombre: "Selenio", numero: 34, oxidacion: [-2, +4, +6] },
+      { simbolo: "Br", nombre: "Bromo", numero: 35, oxidacion: [-1, +1, +3, +5] },
+      { simbolo: "Kr", nombre: "Kriptón", numero: 36, oxidacion: [0, +2] },
+      { simbolo: "Rb", nombre: "Rubidio", numero: 37, oxidacion: [+1] },
+      { simbolo: "Sr", nombre: "Estroncio", numero: 38, oxidacion: [+2] },
+      { simbolo: "Y", nombre: "Itrio", numero: 39, oxidacion: [+3] },
+      { simbolo: "Zr", nombre: "Circonio", numero: 40, oxidacion: [+4] },
+      { simbolo: "Nb", nombre: "Niobio", numero: 41, oxidacion: [+5] },
+      { simbolo: "Mo", nombre: "Molibdeno", numero: 42, oxidacion: [+4, +6] },
+      { simbolo: "Tc", nombre: "Tecnecio", numero: 43, oxidacion: [+4, +7] },
+      { simbolo: "Ru", nombre: "Rutenio", numero: 44, oxidacion: [+3, +4, +8] },
+      { simbolo: "Rh", nombre: "Rodio", numero: 45, oxidacion: [+3] },
+      { simbolo: "Pd", nombre: "Paladio", numero: 46, oxidacion: [+2, +4] },
+      { simbolo: "Ag", nombre: "Plata", numero: 47, oxidacion: [+1] },
+      { simbolo: "Cd", nombre: "Cadmio", numero: 48, oxidacion: [+2] },
+      { simbolo: "In", nombre: "Indio", numero: 49, oxidacion: [+3] },
+      { simbolo: "Sn", nombre: "Estaño", numero: 50, oxidacion: [+2, +4] },
+      { simbolo: "Sb", nombre: "Antimonio", numero: 51, oxidacion: [-3, +3, +5] },
+      { simbolo: "Te", nombre: "Telurio", numero: 52, oxidacion: [-2, +4, +6] },
+      { simbolo: "I", nombre: "Yodo", numero: 53, oxidacion: [-1, +1, +3, +5, +7] },
+      { simbolo: "Xe", nombre: "Xenón", numero: 54, oxidacion: [0, +2, +4, +6] },
+      { simbolo: "Cs", nombre: "Cesio", numero: 55, oxidacion: [+1] },
+      { simbolo: "Ba", nombre: "Bario", numero: 56, oxidacion: [+2] },
+      { simbolo: "La", nombre: "Lantano", numero: 57, oxidacion: [+3] },
+      { simbolo: "Ce", nombre: "Cerio", numero: 58, oxidacion: [+3, +4] },
+      { simbolo: "Pr", nombre: "Praseodimio", numero: 59, oxidacion: [+3, +4] },
+      { simbolo: "Nd", nombre: "Neodimio", numero: 60, oxidacion: [+3] },
+      { simbolo: "Pm", nombre: "Prometio", numero: 61, oxidacion: [+3] },
+      { simbolo: "Sm", nombre: "Samario", numero: 62, oxidacion: [+2, +3] },
+      { simbolo: "Eu", nombre: "Europio", numero: 63, oxidacion: [+2, +3] },
+      { simbolo: "Gd", nombre: "Gadolinio", numero: 64, oxidacion: [+3] },
+      { simbolo: "Tb", nombre: "Terbio", numero: 65, oxidacion: [+3, +4] },
+      { simbolo: "Dy", nombre: "Disprosio", numero: 66, oxidacion: [+3] },
+      { simbolo: "Ho", nombre: "Holmio", numero: 67, oxidacion: [+3] },
+      { simbolo: "Er", nombre: "Erbio", numero: 68, oxidacion: [+3] },
+      { simbolo: "Tm", nombre: "Tulio", numero: 69, oxidacion: [+3] },
+      { simbolo: "Yb", nombre: "Iterbio", numero: 70, oxidacion: [+2, +3] },
+      { simbolo: "Lu", nombre: "Lutecio", numero: 71, oxidacion: [+3] },
+      { simbolo: "Hf", nombre: "Hafnio", numero: 72, oxidacion: [+4] },
+      { simbolo: "Ta", nombre: "Tantalio", numero: 73, oxidacion: [+5] },
+      { simbolo: "W", nombre: "Wolframio", numero: 74, oxidacion: [+4, +6] },
+      { simbolo: "Re", nombre: "Renio", numero: 75, oxidacion: [+4, +7] },
+      { simbolo: "Os", nombre: "Osmio", numero: 76, oxidacion: [+4, +8] },
+      { simbolo: "Ir", nombre: "Iridio", numero: 77, oxidacion: [+3, +4] },
+      { simbolo: "Pt", nombre: "Platino", numero: 78, oxidacion: [+2, +4] },
+      { simbolo: "Au", nombre: "Oro", numero: 79, oxidacion: [+1, +3] },
+      { simbolo: "Hg", nombre: "Mercurio", numero: 80, oxidacion: [+1, +2] },
+      { simbolo: "Tl", nombre: "Talio", numero: 81, oxidacion: [+1, +3] },
+      { simbolo: "Pb", nombre: "Plomo", numero: 82, oxidacion: [+2, +4] },
+      { simbolo: "Bi", nombre: "Bismuto", numero: 83, oxidacion: [+3, +5] },
+      { simbolo: "Po", nombre: "Polonio", numero: 84, oxidacion: [+2, +4] },
+      { simbolo: "At", nombre: "Astato", numero: 85, oxidacion: [-1, +1, +3, +5, +7] },
+      { simbolo: "Rn", nombre: "Radón", numero: 86, oxidacion: [0, +2] },
+      { simbolo: "Fr", nombre: "Francio", numero: 87, oxidacion: [+1] },
+      { simbolo: "Ra", nombre: "Radio", numero: 88, oxidacion: [+2] },
+      { simbolo: "Ac", nombre: "Actinio", numero: 89, oxidacion: [+3] },
+      { simbolo: "Th", nombre: "Torio", numero: 90, oxidacion: [+4] },
+      { simbolo: "Pa", nombre: "Protactinio", numero: 91, oxidacion: [+5] },
+      { simbolo: "U", nombre: "Uranio", numero: 92, oxidacion: [+4, +6] },
+      { simbolo: "Np", nombre: "Neptunio", numero: 93, oxidacion: [+4, +5, +6] },
+      { simbolo: "Pu", nombre: "Plutonio", numero: 94, oxidacion: [+3, +4, +5, +6] },
+      { simbolo: "Am", nombre: "Americio", numero: 95, oxidacion: [+3] },
+      { simbolo: "Cm", nombre: "Curio", numero: 96, oxidacion: [+3] },
+      { simbolo: "Bk", nombre: "Berkelio", numero: 97, oxidacion: [+3, +4] },
+      { simbolo: "Cf", nombre: "Californio", numero: 98, oxidacion: [+3] },
+      { simbolo: "Es", nombre: "Einsteinio", numero: 99, oxidacion: [+3] },
+      { simbolo: "Fm", nombre: "Fermio", numero: 100, oxidacion: [+3] },
+      { simbolo: "Md", nombre: "Mendelevio", numero: 101, oxidacion: [+2, +3] },
+      { simbolo: "No", nombre: "Nobelio", numero: 102, oxidacion: [+2, +3] },
+      { simbolo: "Lr", nombre: "Lawrencio", numero: 103, oxidacion: [+3] },
+      { simbolo: "Rf", nombre: "Rutherfordio", numero: 104, oxidacion: [+4] },
+      { simbolo: "Db", nombre: "Dubnio", numero: 105, oxidacion: [+5] },
+      { simbolo: "Sg", nombre: "Seaborgio", numero: 106, oxidacion: [+6] },
+      { simbolo: "Bh", nombre: "Bohrio", numero: 107, oxidacion: [+7] },
+      { simbolo: "Hs", nombre: "Hassio", numero: 108, oxidacion: [+8] },
+      { simbolo: "Mt", nombre: "Meitnerio", numero: 109, oxidacion: [+3] },
+      { simbolo: "Ds", nombre: "Darmstatio", numero: 110, oxidacion: [+2, +4] },
+      { simbolo: "Rg", nombre: "Roentgenio", numero: 111, oxidacion: [+1] },
+      { simbolo: "Cn", nombre: "Copernicio", numero: 112, oxidacion: [+2] },
+      { simbolo: "Nh", nombre: "Nihonio", numero: 113, oxidacion: [+1, +3] },
+      { simbolo: "Fl", nombre: "Flerovio", numero: 114, oxidacion: [+2, +4] },
+      { simbolo: "Mc", nombre: "Moscovio", numero: 115, oxidacion: [+1, +3] },
+      { simbolo: "Lv", nombre: "Livermorio", numero: 116, oxidacion: [+2, +4] },
+      { simbolo: "Ts", nombre: "Tenesino", numero: 117, oxidacion: [-1, +1, +3, +5] },
+      { simbolo: "Og", nombre: "Oganesón", numero: 118, oxidacion: [0] }
+
+
+    ];
+
+    const canvas = document.getElementById("atomCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function generarElemento() {
+      const elemento = elementos[Math.floor(Math.random() * elementos.length)];
+
+      // Convertimos el array de estados en un string separado por comas
+      const estados = elemento.oxidacion.join(", ");
+
+      document.getElementById("infoElemento").innerText =
+        `Elemento: ${elemento.nombre} (${elemento.simbolo}) | 
+         Estados de oxidación: ${estados} | 
+         Número atómico: ${elemento.numero}`;
+
+      // Si quieres que el dibujo se base en un estado específico,
+      // puedes seguir tomando uno al azar:
+      const estadoRandom = elemento.oxidacion[Math.floor(Math.random() * elemento.oxidacion.length)];
+      dibujarAtomo(elemento.numero, estadoRandom);
+    }
+
+    function dibujarAtomo(electrones, estado) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+
+      // Núcleo
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 20, 0, 2 * Math.PI);
+      ctx.fillStyle = "orange";
+      ctx.fill();
+      ctx.closePath();
+
+      // Capas electrónicas
+      let capa = 1;
+      let resto = electrones;
+      const capas = [];
+
+      while (resto > 0) {
+        let maxElectrones = 2 * capa * capa;
+        let enCapa = Math.min(resto, maxElectrones);
+        capas.push(enCapa);
+        resto -= enCapa;
+        capa++;
+      }
+
+      capas.forEach((numElectrones, i) => {
+        let radio = 60 + i * 40;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radio, 0, 2 * Math.PI);
+        ctx.strokeStyle = "#00e6ff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.closePath();
+
+        for (let e = 0; e < numElectrones; e++) {
+          let angulo = (2 * Math.PI / numElectrones) * e;
+          let x = centerX + radio * Math.cos(angulo);
+          let y = centerY + radio * Math.sin(angulo);
+
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, 2 * Math.PI);
+          ctx.fillStyle = "#0072ff";
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = "#00e6ff";
+          ctx.fill();
+          ctx.closePath();
+        }
+      });
+    }
+  </script>
+</body>
+
+</html>
